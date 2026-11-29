@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sure In Bayane — Research</title>
+<style>
+:root{--bg:#fff;--soft:#eef7f6;--ink:#0b2f3f;--mute:#5d7580;--line:#d3e0e2;--main:#0d7c87;--on:#fff;--bad:#b3362c;--warn:#8a5a00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1b22;--soft:#12303a;--ink:#e6f2f3;--mute:#9bb5bd;--line:#2a4751;--main:#3bb3bd;--on:#04181c;--bad:#ff8d82;--warn:#f0bd5c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1b22;--soft:#12303a;--ink:#e6f2f3;--mute:#9bb5bd;--line:#2a4751;--main:#3bb3bd;--on:#04181c;--bad:#ff8d82;--warn:#f0bd5c;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:16px}h1{font-size:22px;margin:4px 0}
+label{display:block;margin:14px 0 4px;color:var(--mute);font-size:14px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox],input[type=radio]{width:auto}textarea{min-height:90px}
+button{padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button.p{background:var(--main);color:var(--on);border-color:var(--main);font-weight:600}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:10px 0}.tabs span{flex:1;border-top:4px solid var(--line);font-size:12px;color:var(--mute);padding-top:4px}.tabs span.on{border-color:var(--main);color:var(--ink)}
+.card{background:var(--soft);border-radius:8px;padding:10px;margin-top:8px;overflow-wrap:anywhere}
+.chip{display:inline-block;background:var(--soft);border-radius:20px;padding:3px 10px;margin:6px 4px 0 0}.chip button{border:0;background:none;padding:0 0 0 6px}
+article h2{font-size:18px;border-bottom:2px solid var(--line);color:var(--main)}article p,article li{white-space:pre-line;overflow-wrap:anywhere}article img{max-width:100%}.toc button{display:block;border:0;background:none;color:var(--main);padding:4px 0;text-align:left}button.del{color:var(--bad);border-color:var(--bad);margin-bottom:8px}.person{display:flex;gap:10px;align-items:center;width:100%;text-align:left}.ava{width:40px;height:40px;border-radius:50%;background:var(--main);color:var(--on);display:grid;place-items:center}.err{color:var(--bad);font-size:14px}.warn{color:var(--warn);font-size:14px}.m{color:var(--mute);font-size:13px}
+a{color:var(--main)}.file{display:block;margin:6px 0;overflow-wrap:anywhere}.person{display:flex;gap:10px;align-items:center;width:100%;text-align:left}.ava{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--main);color:var(--on);display:grid;place-items:center}
+article{font-family:Georgia,"Times New Roman",serif}article h2{color:#985735;border-bottom:1px solid #9ab;margin-top:28px}article img{display:block;margin:14px auto}.wide{max-width:none!important;padding:0!important}.wide>a{display:none}
+.nb{background:#0b3a4a;color:#fff;padding:18px 24px}.nb a{color:#fff;text-decoration:none;font-size:26px;font-weight:700}.nb i{display:block;font-size:15px}
+.ns{background:#dfe7e9;padding:10px 24px;font-size:20px}.ng{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;padding:16px 20px}
+.hd{display:flex;gap:14px}.cover{width:86px;height:108px;flex:none;background:linear-gradient(#0d7c87,#0b3a4a);color:#fff;display:grid;place-items:center;font:700 24px system-ui}
+.ng article{font-size:17px}.ng h1{font:700 20px system-ui;margin:0 0 4px}.ng h2{display:flex;justify-content:space-between;gap:10px;font:700 21px system-ui;color:#985735}
+button.go{border:0;background:none;color:var(--main);padding:0;font:14px system-ui;white-space:nowrap}
+aside .box{border-top:5px solid #9bb8c8;margin-bottom:24px;padding-top:8px;font:15px system-ui}aside .box b{color:#985735}
+aside .box a,aside .box button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--main);padding:8px 0;font:inherit;overflow-wrap:anywhere}
+.nf{background:#0b3a4a;color:#fff;text-align:center;padding:22px}@media print{aside,.ns,button.go{display:none}.ng{display:block}}
+.ib-head{position:sticky;top:0;z-index:2;background:#0b3a4a;color:#fff;border-radius:0 0 18px 18px;padding-bottom:8px}.ib-top{display:flex;align-items:center;gap:6px;padding:14px 10px}.ib-top h1{margin:0;font:700 21px system-ui}.ib-top button{background:none;border:0;color:#fff;font-size:22px}
+.ib-nav{display:flex;gap:4px;margin:0 12px;padding:4px;background:rgba(255,255,255,.12);border-radius:12px}.ib-nav button{flex:1;padding:8px 4px;border:0;border-radius:9px;background:none;color:#d5e8ec;position:relative}.ib-nav .on{background:#fff;color:#0b3a4a;font-weight:700}.ib-nav .dot::after{content:"";position:absolute;top:6px;right:8px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.ib-row{display:flex;gap:12px;width:calc(100% - 24px);margin:10px 12px;padding:12px;text-align:left;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--main);border-radius:12px;background:var(--bg);color:var(--ink)}.ib-ic{position:relative;flex:none;width:46px;height:46px;border-radius:12px;object-fit:cover;background:var(--soft);color:var(--main);display:grid;place-items:center;font:700 20px system-ui}
+.ib-n{position:absolute;top:-5px;right:-6px;background:#e5484d;color:#fff;border-radius:10px;font-size:11px;padding:0 6px}.ib-tx{flex:1;min-width:0}.ib-tx b,.ib-sub{display:block;overflow-wrap:anywhere}.ib-sub{color:var(--mute);font-size:14px}
+.ib-chips{display:flex;gap:8px;padding:12px;overflow-x:auto}.ib-chips button{border-radius:20px;white-space:nowrap;font-size:14px;background:var(--soft)}.ib-chips .on{border-color:var(--main);color:var(--main)}
+.ib-search{width:calc(100% - 24px);margin:12px 12px 0}.ib-banner{margin:12px;padding:12px;border-radius:12px;background:var(--soft)}.ib-sep{height:1px;margin:18px 28px;background:var(--line)}.ib-empty{text-align:center;color:var(--mute);padding:36px 16px}
+</style></head><body><main><a href="index.html">← Sure In Bayane</a>
+<h1>Share your research</h1>
+<div class="tabs"><span>1. Research</span><span>2. Authors</span><span>3. Files</span><span>Review</span></div>
+
+<section>
+<label for="title">Title *</label><input id="title" maxlength="250" placeholder="One short line: the name of your research">
+<label for="field">Field *</label><select id="field" data-o="Cardiology|Genetics|Hematology|Oncology|Neurology|Immunology|Public health|Other"></select>
+<div id="otherBox" hidden><label for="other">Write your field *</label><input id="other" maxlength="80"></div>
+<label for="type">Research type *</label><select id="type" data-o="Original research|Review|Systematic review|Case report|Thesis|Other"></select>
+<label for="status">Status *</label><select id="status" data-o="Ongoing|Preprint|Published"></select>
+<div id="pubBox" hidden><label for="journal">Journal *</label><input id="journal"><label for="doi">DOI *</label><input id="doi" placeholder="10.1000/xyz123"></div>
+<label for="lang">Research language *</label><select id="lang" data-o="English|French|Arabic"></select>
+<label for="abs">Short summary in English *</label><textarea id="abs"></textarea>
+<div class="m" id="count"></div><div class="warn" id="privacy"></div>
+<div id="secs"></div><div class="row"><button type="button" id="addSec">+ Add section</button></div>
+<label for="refs">References (one per line)</label><textarea id="refs"></textarea>
+<label for="kw">Keywords * (3 to 6)</label><div class="row" style="margin:0;flex-wrap:nowrap"><input id="kw"><button type="button" id="addKw">Add</button></div><div id="chips" translate="no"></div>
+</section>
+
+<section hidden><label for="who">Add co-authors: name, @username or SIB number</label><input id="who" autocapitalize="none" autocomplete="off"><div class="m">Only registered members. Each one must accept before the admin sees the research.</div><div id="found" translate="no"></div><div id="authors"></div></section>
+<section hidden>
+<label for="main">PDF or Word file (required if you added no section)</label><input type="file" id="main" accept=".pdf,.doc,.docx">
+<label for="figs">Figures (JPG, PNG, TIFF)</label><input type="file" id="figs" accept=".jpg,.jpeg,.png,.tif,.tiff" multiple><div class="warn">Hide patient faces, names, file numbers and dates.</div><div id="caps"></div>
+<label for="tabs">Tables (Word or Excel)</label><input type="file" id="tabs" accept=".doc,.docx,.xls,.xlsx" multiple>
+<label for="extra">Supplementary files (PDF, Word, Excel)</label><input type="file" id="extra" accept=".pdf,.doc,.docx,.xls,.xlsx" multiple>
+<label for="fund">Funding</label><input id="fund"><label for="coi">Conflicts of interest</label><input id="coi"><label for="ethics">Ethics approval or patient consent</label><input id="ethics">
+<label><input type="checkbox" id="ok"> I have the right to share this work, and it contains nothing that identifies a patient.</label>
+</section>
+
+<section hidden><div id="review"></div></section>
+<div id="sent" hidden></div>
+<div class="err" id="err" role="alert"></div>
+<div class="row" id="nav"><button type="button" id="back">Back</button><button type="button" class="p" id="next">Next</button></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),S=[...document.querySelectorAll("section")];let step=0,kws=[],au=[{n:"You",s:"Author"}],cor=0;
+document.querySelectorAll("select").forEach(s=>["",...s.dataset.o.split("|")].forEach(o=>s.add(new Option(o||"Choose…",o))));
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const text=()=>$("abs").value.trim(),words=()=>text()?text().split(/\s+/).length:0;
+const saved=["title","field","other","type","status","journal","doi","lang","abs","refs","fund","coi","ethics"];
+const secs=()=>[...document.querySelectorAll(".sec")].map(d=>({d,h:d.querySelector("input"),t:d.querySelector("textarea"),f:d.querySelector("input[type=file]")}));
+function addSec(h="",t=""){const d=el("div","","card sec"),a=el("input"),b=el("textarea"),f=el("input"),x=el("button","🗑 Delete this section","del");a.placeholder="Section title";a.setAttribute("aria-label","Section title");a.value=h;b.placeholder="Section text";b.setAttribute("aria-label","Section text");b.value=t;f.type="file";f.accept=".jpg,.jpeg,.png";f.setAttribute("aria-label","Section image");x.type="button";x.onclick=()=>{d.remove();save()};d.append(x,a,b,el("div","Image (optional)","m"),f);$("secs").append(d)}
+function save(){try{localStorage.setItem("draft2",JSON.stringify({v:saved.map(i=>$(i).value),kws,s:secs().map(s=>[s.h.value,s.t.value])}))}catch{}}
+$("addSec").onclick=()=>addSec();
+function sync(){$("otherBox").hidden=$("field").value!=="Other";$("pubBox").hidden=$("status").value!=="Published";$("count").textContent=words()+" / 350 words";$("privacy").textContent=/\S+@\S+\.\w+|(\+212|\b0)[5-7]\d{8}/.test(text()+" "+secs().map(s=>s.t.value).join(" "))?"⚠ An email or phone number appears in the abstract. Remove personal information.":""}
+document.addEventListener("input",()=>{sync();save()});
+function chips(){$("chips").replaceChildren(...kws.map((k,i)=>{const c=el("span",k,"chip"),b=el("button","✕");b.type="button";b.setAttribute("aria-label","Remove "+k);b.onclick=()=>{kws.splice(i,1);chips()};c.append(b);return c}))}
+$("addKw").onclick=()=>{const k=$("kw").value.trim();if(!k)return;if(kws.length>=6)return say("Six keywords at most.");if(kws.some(x=>x.toLowerCase()===k.toLowerCase()))return say("This keyword is already added.");kws.push(k);$("kw").value="";say("");chips()};
+const say=m=>$("err").textContent=m;
+const sb = supabase.createClient(
+    "https://dysugrfetryiygkrrxcy.supabase.co",
+    "sb_publishable_1sFkhrREpdZjNiulfGFYSw_btI_QJCN"
+  );
+let uid=null,busy=false;
+const mime={pdf:"application/pdf",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",tif:"image/tiff",tiff:"image/tiff"};
+const only=()=>{document.querySelector("h1").hidden=true;document.querySelector(".tabs").hidden=true;$("nav").hidden=true;S.forEach(x=>x.hidden=true);$("sent").hidden=false;say("")};
+const link=(t,h)=>{const a=el("a",t,"file");a.href=h;return a};
+function authors(){$("authors").replaceChildren(...au.map((a,i)=>{const d=el("div","","card"),n=el("b",(i+1)+". "+a.n);n.translate=false;const r=el("div","","row"),l=el("label"),c=el("input");c.type="radio";c.name="cor";c.checked=cor===i;c.onchange=()=>cor=i;l.append(c," Corresponding");r.append(l);
+const btn=(t,f)=>{const b=el("button",t);b.type="button";b.onclick=()=>{const keep=au[cor];f();cor=Math.max(0,au.indexOf(keep));authors()};r.append(b)};
+if(i)btn("↑",()=>[au[i-1],au[i]]=[au[i],au[i-1]]);if(a.id!==uid)btn("Remove",()=>au.splice(i,1));d.append(n,el("div",a.s,"m"),r);return d}))}
+let timer;$("who").oninput=()=>{clearTimeout(timer);timer=setTimeout(async()=>{const q=$("who").value.trim();if(q.length<2)return $("found").replaceChildren();const {data,error}=await sb.rpc("sib_find_members",{q});if(q!==$("who").value.trim())return;
+if(error||!data.length)return $("found").replaceChildren(el("div",error?"Search failed: "+error.message:"No registered member found.","err"));
+$("found").replaceChildren(...data.map(p=>{const b=el("button","","card person");b.type="button";const t=el("div");t.append(el("b",p.full_name),el("div","@"+p.username,"m"));let pic=el("span",(p.full_name||"?")[0],"ava");if(/^https:/.test(p.avatar_url||"")){pic=el("img","","ava");pic.src=p.avatar_url;pic.alt=""}b.append(pic,t);
+b.onclick=()=>{if(au.some(a=>a.id===p.id))return say("This author is already added.");au.push({id:p.id,n:p.full_name,s:"Request will be sent"});$("who").value="";$("found").replaceChildren();say("");authors()};return b}))},300)};
+async function inbox(){only();const box=$("sent");if(!uid){box.replaceChildren(link("Sign in first","index.html"));return}
+document.querySelector("main").className="wide";document.title="Inbox — Sure In Bayane";box.textContent="";
+let tab="Notifications",page=null,chip="All",q="",D;let pins=[];try{pins=JSON.parse(localStorage.getItem("sib_pins"))||[]}catch{}
+const btn=(c,t,f)=>{const b=el("button",t,c);b.type="button";b.onclick=f;return b};
+const when=d=>d?new Date(d).toLocaleDateString("en",{month:"short",day:"numeric"}):"";
+const none=t=>el("div",t,"ib-empty");
+async function load(){const [rq,nt,ad,me]=await Promise.all([sb.from("research_authors").select("research_id,status,researches(title,author_id,created_at)").eq("user_id",uid),sb.from("sib_notifications").select("*").order("created_at",{ascending:false}).limit(100),sb.from("admins").select("user_id").eq("user_id",uid),sb.from("profiles").select("specialty,university,bio").eq("id",uid).maybeSingle()]);
+if(rq.error||nt.error)throw rq.error||nt.error;const ids=rq.data.map(x=>x.researches?.author_id).filter(Boolean);
+const ps=ids.length?(await sb.from("profiles").select("id,full_name,avatar_url").in("id",ids)).data||[]:[];
+let wait=0;if(ad.data?.length)wait=(await sb.from("researches").select("id",{count:"exact",head:true}).eq("status","pending")).count||0;
+D={rq:rq.data,nt:nt.data,ps,admin:!!ad.data?.length,wait,missing:["specialty","university","bio"].filter(k=>!me.data?.[k])}}
+const review=()=>D.nt.filter(n=>/^(Published|Rejected):/.test(n.body)),square=()=>D.nt.filter(n=>!/^Rejected:/.test(n.body)),fresh=l=>l.filter(n=>!n.read_at).length,pending=()=>D.rq.filter(x=>x.status==="pending");
+async function seen(list){const ids=list.filter(n=>!n.read_at).map(n=>n.id);if(!ids.length)return;const at=new Date().toISOString();const r=await sb.from("sib_notifications").update({read_at:at}).in("id",ids);if(!r.error)list.forEach(n=>n.read_at=n.read_at||at)}
+function row(icon,title,sub,date,count,go){const r=btn("ib-row",null,go),ic=el("span",icon,"ib-ic"),t=el("span",null,"ib-tx");if(count)ic.append(el("span",String(count),"ib-n"));t.append(el("b",title),el("span",sub,"ib-sub"));r.append(ic,t,el("span",date,"m"));return r}
+function chips(box,list){const c=el("div",null,"ib-chips");list.forEach(x=>c.append(btn(chip===x?"on":"",x,()=>{chip=x;draw()})));box.append(c)}
+function note(n){const bad=/^Rejected:| declined /.test(n.body),d=row(bad?"✕":"✓",bad?(n.body.startsWith("Rejected")?"Research rejected":"Co-author declined"):n.body.startsWith("Published")?"Research published":"Co-author update",n.body,when(n.created_at),n.read_at?0:1,async()=>{await seen([n]);if(n.research_id)location.href="research.html?id="+n.research_id;else draw()});return d}
+function requests(v){const s=el("input",null,"ib-search");s.placeholder="Search";s.setAttribute("aria-label","Search");s.value=q;v.append(s);chips(v,["All","Archived"]);const l=el("div");v.append(l);
+const show=()=>{const items=D.rq.filter(x=>(chip==="Archived")===(x.status!=="pending")).map(x=>({...x,p:D.ps.find(p=>p.id===x.researches?.author_id)})).filter(x=>((x.p?.full_name||"")+" "+(x.researches?.title||"")).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>pins.includes(b.research_id)-pins.includes(a.research_id));
+l.replaceChildren(...items.map(x=>{const d=el("div",null,"ib-row"),t=el("div",null,"ib-tx"),a=el("div",null,"row"),pin=pins.includes(x.research_id),name=el("b",(pin?"📌 ":"")+(x.p?.full_name||"A researcher"));name.translate=false;
+let pic=el("span",(x.p?.full_name||"?")[0],"ib-ic");if(/^https:/.test(x.p?.avatar_url||"")){pic=el("img",null,"ib-ic");pic.src=x.p.avatar_url;pic.alt=""}
+t.append(name,el("span","Invites you to co-author: "+(x.researches?.title||""),"ib-sub"));
+if(x.status==="pending")for(const [n,val] of[["Accept","accepted"],["Decline","declined"]]){const b=btn(val==="accepted"?"p":"",n,async()=>{b.disabled=true;const u=await sb.from("research_authors").update({status:val}).eq("research_id",x.research_id).eq("user_id",uid);if(u.error){say(u.error.message);b.disabled=false;return}await refresh()});a.append(b)}else t.append(el("span",x.status==="accepted"?"✓ Accepted":"✕ Declined","ib-sub"));
+a.append(btn("","Read",()=>location.href="research.html?id="+x.research_id),btn("",pin?"Unpin":"Pin",()=>{pins=pin?pins.filter(i=>i!==x.research_id):[...pins,x.research_id];try{localStorage.setItem("sib_pins",JSON.stringify(pins))}catch{}show()}));t.append(a);d.append(pic,t,el("span",when(x.researches?.created_at),"m"));return d}));if(!items.length)l.append(none("📭 No requests here."))};
+s.oninput=()=>{q=s.value;show()};show()}
+const open=p=>{page=p;chip="All";draw();scrollTo(0,0)};
+function draw(){const head=el("div",null,"ib-head"),top=el("div",null,"ib-top"),v=el("div");top.append(btn("","←",()=>page?open(null):location.href="index.html"),el("h1",page||"Inbox"));head.append(top);
+if(!page){const nav=el("div",null,"ib-nav"),dot={Square:fresh(square()),Notifications:pending().length+fresh(review())+D.wait};["Chats","Square","Notifications"].forEach(t=>nav.append(btn((tab===t?"on ":"")+(dot[t]?"dot":""),t,()=>{tab=t;chip="All";draw()})));head.append(nav)}
+if(page==="Requests")requests(v);
+else if(page==="Review"){const l=review();l.forEach(n=>v.append(note(n)));if(!l.length)v.append(none("📭 No review results yet."));seen(l)}
+else if(tab==="Chats")v.append(none("💬 Coming soon: group chats will appear here."));
+else if(tab==="Square"){chips(v,["All","Replies & mentions","Assistant"]);const l=chip==="All"?square():[];l.forEach(n=>v.append(note(n)));v.append(none(chip!=="All"?"Coming soon":l.length?"No more content":"📭 Nothing here yet."));seen(l)}
+else{const p=pending(),rv=review();if(p.length)v.append(el("div","Invitations waiting for your answer: "+p.length,"ib-banner"));
+v.append(row("🤝","Requests",p.length?"Co-author invitation":"No new requests","",p.length,()=>open("Requests")),row("📄","Review",rv[0]?.body||"No review results yet",when(rv[0]?.created_at),fresh(rv),()=>open("Review")),row("🔒","Account",D.missing.length?"Complete your profile: "+D.missing.join(", "):"Your profile is complete","",0,()=>location.href="index.html"));
+if(D.admin)v.append(row("🛡","Admin",D.wait+" waiting for review (☰ → Review submissions)","",D.wait,()=>location.href="index.html"));
+v.append(el("div",null,"ib-sep"),row("📅","Activities","Coming soon","",0,null),row("▦","Others","Coming soon","",0,null),row("🛟","SIB Support","Coming soon","",0,null))}
+box.replaceChildren(head,v)}
+async function refresh(){try{await load();draw()}catch(e){box.textContent="Could not load: "+e.message}}
+await refresh()}
+async function submit(){if(busy)return;busy=true;$("next").disabled=true;say("Sending… keep this page open.");
+const id=crypto.randomUUID(),up=[],v=i=>$(i).value.trim();
+const add=(f,kind,extra)=>{if(!f)return;const x=f.name.split(".").pop().toLowerCase();up.push({f,x,meta:{path:uid+"/"+id+"/"+up.length+"."+x,name:f.name,kind,...extra}})};
+add($("main").files[0],"main");secs().forEach((q,i)=>add(q.f.files[0],"section",{i}));
+[...$("figs").files].forEach((f,i)=>add(f,"figure",{caption:document.querySelectorAll(".cap")[i].value.trim()}));
+for(const k of["tabs","extra"])[...$(k).files].forEach(f=>add(f,k));
+let made=false;const done=[];
+try{const same=await sb.from("researches").select("id").eq("author_id",uid).eq("title",v("title")).limit(1);if(same.error)throw same.error;if(same.data.length)throw new Error("You already sent a research with this title.");
+const {error}=await sb.from("researches").insert({id,author_id:uid,status:"pending",owner_pos:au.findIndex(a=>a.id===uid),corresponding:au[cor].id,title:v("title"),abstract:v("abs"),field:v("field")==="Other"?v("other"):v("field"),research_type:v("type"),pub_status:v("status"),journal:v("journal"),doi:v("doi"),lang:v("lang"),keywords:kws,sections:secs().map(q=>({h:q.h.value.trim(),t:q.t.value.trim()})),refs:v("refs"),funding:v("fund"),coi:v("coi"),ethics:v("ethics"),files:up.map(u=>u.meta)});if(error)throw error;made=true;
+const co=au.map((a,i)=>({research_id:id,user_id:a.id,position:i})).filter(a=>a.user_id!==uid);if(co.length){const c=await sb.from("research_authors").insert(co);if(c.error)throw c.error}
+for(const u of up){const r=await sb.storage.from("research-files").upload(u.meta.path,u.f,{contentType:mime[u.x]});if(r.error)throw r.error;done.push(u.meta.path)}
+try{localStorage.removeItem("draft2")}catch{}
+only();$("sent").replaceChildren(el("h1",au.length>1?"Requests sent ✓":"Sent to the admin for review ✓"),el("p",au.length>1?"The admin receives it after all co-authors accept in their inbox.":"You can follow it in your profile under My research."),link("View my research","research.html?id="+id),link("Back to the site","index.html"))}
+catch(e){if(done.length)await sb.storage.from("research-files").remove(done);if(made)await sb.from("researches").delete().eq("id",id);say("Could not send: "+e.message);busy=false;$("next").disabled=false}}
+async function article(id){only();const box=$("sent");box.textContent="Loading…";
+const {data:r,error}=await sb.from("researches").select("*").eq("id",id).maybeSingle();if(error||!r){box.textContent="This research is not available. Sign in if it is still in review.";return}
+const p=(await sb.from("profiles").select("full_name").eq("id",r.author_id).maybeSingle()).data,name=p?.full_name||"Researcher";
+const files=r.files||[],signed=files.length?(await sb.storage.from("research-files").createSignedUrls(files.map(f=>f.path),3600)).data||[]:[],url=f=>signed.find(x=>x.path===f.path)?.signedUrl;
+const rows=(await sb.from("research_authors").select("user_id,position,status").eq("research_id",id)).data||[];
+const ps=rows.length?(await sb.from("profiles").select("id,full_name").in("id",rows.map(x=>x.user_id))).data||[]:[];
+const list=rows.sort((x,y)=>x.position-y.position).map(x=>({id:x.user_id,n:(ps.find(q=>q.id===x.user_id)?.full_name||"Researcher"),s:x.status}));list.splice(r.owner_pos||0,0,{id:r.author_id,n:name,s:"accepted"});
+const names=list.map(x=>x.n+(x.s==="accepted"?"":" ("+x.s+")")+(x.id===r.corresponding?" ✉":"")).join(", ");
+const a=el("article"),side=el("aside"),year=new Date(r.created_at).getFullYear(),done=list.filter(x=>x.s==="accepted").map(x=>x.n).join(", ");
+const panel=t=>{const d=el("div","","box");d.append(el("b",t));side.append(d);return d};
+const act=(t,f)=>{const b=el("button",t);b.type="button";b.onclick=f;return b};
+const views=panel("Views"),toc=panel("In this Page");
+const hd=el("div","","hd"),info=el("div"),who=el("div",names),more=el("details");who.translate=false;
+more.append(el("summary","Show details"),el("div",[r.field,r.research_type,r.pub_status,r.lang,r.journal,r.doi,new Date(r.created_at).toLocaleDateString()].filter(Boolean).join(" · "),"m"));
+info.append(el("h1",r.title),who,more);hd.append(el("div","SIB","cover"),info);a.append(hd);
+if(r.status!=="approved")a.append(el("div",r.status==="rejected"?"Rejected. Reason: "+(r.reason||"not given"):r.status==="rejected"?"Rejected: "+(r.reason||"no reason given"):"In review: not published yet.","warn"));
+const head=t=>{const h=el("h2"),go=act("Go to top ▴",()=>scrollTo(0,0));go.className="go";h.append(el("span",t),go);toc.append(act(t,()=>h.scrollIntoView()));a.append(h)};
+const image=f=>{if(!url(f))return;if(/\.(jpe?g|png)$/i.test(f.path)){const i=el("img");i.src=url(f);i.alt=f.caption||f.name;a.append(i)}else a.append(link(f.name,url(f)))};
+head("Summary");a.append(el("p",r.abstract));
+(r.sections||[]).forEach((q,i)=>{head("1."+(i+1)+" "+q.h);a.append(el("p",q.t));files.filter(f=>f.kind==="section"&&f.i===i).forEach(image)});
+files.filter(f=>f.kind==="figure").forEach((f,i)=>{image(f);a.append(el("div","Figure "+(i+1)+": "+(f.caption||""),"m"))});
+const refs=(r.refs||"").split("\n").filter(x=>x.trim());if(refs.length){head("Selected References");const o=el("ol");refs.forEach(x=>{const li=el("li");x.split(/(https?:\/\/\S+)/).forEach(t=>{if(/^https?:/.test(t)){const l=el("a",t);l.href=t;l.rel="noopener";li.append(l)}else li.append(t)});o.append(li)});a.append(o)}
+for(const [k,x] of[["Funding",r.funding],["Conflicts of interest",r.coi],["Ethics",r.ethics],["Keywords",(r.keywords||[]).join(", ")]])if(x)a.append(el("p",k+": "+x));
+const cite=el("div","Cite as: "+done+". "+r.title.replace(/[.\s]+$/,"")+". Sure In Bayane; "+year+".","card");a.append(cite,el("p","© "+year+" "+done+". Shared on Sure In Bayane.","m"));
+views.append(act("Print View",()=>print()),act("Cite this Page",()=>cite.scrollIntoView()));
+let size=17;views.append(act("Text size A+",()=>{size=size>=27?17:size+2;a.style.fontSize=size+"px"}));
+if(r.status==="approved")views.append(act("Share this research",async e=>{const b=e.currentTarget;try{if(navigator.share)await navigator.share({title:r.title,url:location.href});else{await navigator.clipboard.writeText(location.href);b.textContent="Link copied ✓"}}catch{}}));
+files.filter(f=>["main","tabs","extra"].includes(f.kind)&&url(f)).forEach(f=>views.append(link((f.kind==="main"?(/pdf$/i.test(f.path)?"PDF version: ":"Word version: "):"File: ")+f.name,url(f))));
+if(/^https:\/\//i.test(r.link||""))views.append(link("External link",r.link));
+const bar=el("div","","nb"),grid=el("div","","ng"),home=el("a","Sure In Bayane");home.href="index.html";bar.append(home,el("i","Research library"));grid.append(a,side);
+document.querySelector("main").className="wide";document.querySelector('meta[name="viewport"]').content="width=980";document.documentElement.dataset.theme="light";
+box.replaceChildren(bar,el("div","Bookshelf","ns"),grid,el("div","Sure In Bayane","nf"));
+if(r.author_id===uid&&r.status!=="approved")list.filter(x=>x.s==="declined").forEach(x=>{const b=el("button","Remove "+x.n+" (declined) and continue");b.type="button";b.onclick=async()=>{const d=await sb.from("research_authors").delete().eq("research_id",id).eq("user_id",x.id);if(d.error)say(d.error.message);else article(id)};box.append(b)})}
+async function init(){const id=new URLSearchParams(location.search).get("id");const {data}=await sb.auth.getSession();uid=data.session?.user.id;
+if(id)return article(id);if(new URLSearchParams(location.search).has("inbox"))return inbox();
+const p=uid?(await sb.from("profiles").select("full_name,username").eq("id",uid).maybeSingle()).data:null;
+if(!p?.username){only();$("sent").replaceChildren(el("p","Sign in and complete your information first."),link("Go to the site","index.html"));return}
+au=[{id:uid,n:p.full_name,s:"Author"}];cor=0;sync();chips();authors();show()}
+$("figs").onchange=()=>$("caps").replaceChildren(...[...$("figs").files].map((f,i)=>{const l=el("label","Figure "+(i+1)+" caption * ("+f.name+")"),c=el("input");c.className="cap";l.append(c);return l}));
+function check(){const v=i=>$(i).value.trim(),bad=(m,i)=>({m,i});
+if(step===0){const t=v("title");if(t.length<10)return bad("The title needs at least 10 characters.","title");if(/[.!?]\s+\S/.test(t)&&t.length>120)return bad("This looks like a paragraph. Write a short title and put the text in the summary.","title");if(t===t.toUpperCase()&&/[A-Z]/.test(t))return bad("Do not write the whole title in capital letters.","title");
+for(const i of["field","type","status","lang"])if(!v(i))return bad("Complete the required choices.",i);
+if(v("field")==="Other"&&!v("other"))return bad("Write your field.","other");
+if(v("status")==="Published"){if(!v("journal"))return bad("Write the journal name.","journal");if(!/^10\.\d{4,9}\/\S+$/.test(v("doi")))return bad("This DOI is not valid.","doi")}
+if(!v("abs"))return bad("Write a short summary.","abs");if(words()>350)return bad("The summary must be 350 words at most.","abs");if(secs().some(s=>!s.h.value.trim()||!s.t.value.trim()))return bad("Each section needs a title and text.","addSec");if(secs().some(s=>s.f.files[0]&&(!/\.(jpe?g|png)$/i.test(s.f.files[0].name)||s.f.files[0].size>15*1048576)))return bad("Section images must be JPG or PNG, up to 15 MB.","addSec");if(kws.length<3)return bad("Add at least 3 keywords.","kw")}
+if(step===2){if(!$("main").files[0]&&!secs().length)return bad("Add a PDF or Word file, or go back and add a section.","main");
+for(const i of["main","figs","tabs","extra"])for(const f of $(i).files){const ok=$(i).accept.split(",").some(x=>f.name.toLowerCase().endsWith(x));if(!ok||f.size>15*1048576)return bad(f.name+": wrong file type or larger than 15 MB.",i)}
+if([...document.querySelectorAll(".cap")].some(c=>!c.value.trim()))return bad("Write a caption for each figure.","figs");if(!$("ok").checked)return bad("Confirm the last box.","ok")}}
+function pic(file,box){if(!file||!/\.(jpe?g|png)$/i.test(file.name))return;const i=el("img");i.alt=file.name;box.append(i);const r=new FileReader();r.onload=()=>i.src=r.result;r.readAsDataURL(file)}
+function review(){const a=el("article"),toc=el("div","","card toc"),field=$("field").value==="Other"?$("other").value:$("field").value;
+const names=el("b",au.map((x,i)=>x.n+(x.s==="Author"?"":" ("+x.s+")")+(i===cor?" ✉":"")).join(", "));names.translate=false;
+a.append(el("h1",$("title").value),names,el("div",[field,$("type").value,$("status").value,$("lang").value,$("journal").value,$("doi").value].filter(Boolean).join(" · "),"m"));
+const f=$("main").files[0];if(f)a.append(el("div","📄 Full file: "+f.name+"","card"));
+toc.append(el("b","In this page"));a.append(toc,el("p",text()));
+const head=t=>{const h=el("h2",t),b=el("button",t);b.type="button";b.onclick=()=>h.scrollIntoView();toc.append(b);a.append(h)};
+secs().forEach((s,i)=>{head("1."+(i+1)+" "+s.h.value);a.append(el("p",s.t.value));pic(s.f.files[0],a)});
+[...$("figs").files].forEach((g,i)=>{pic(g,a);a.append(el("div","Figure "+(i+1)+": "+(document.querySelectorAll(".cap")[i]?.value||g.name),"m"))});
+const refs=$("refs").value.split("\n").filter(x=>x.trim());if(refs.length){head("References");const o=el("ol");refs.forEach(x=>o.append(el("li",x)));a.append(o)}
+for(const [k,i] of[["Funding","fund"],["Conflicts of interest","coi"],["Ethics","ethics"]])if($(i).value.trim())a.append(el("p",k+": "+$(i).value));
+a.append(el("p","Keywords: "+kws.join(", ")));
+const cite=el("div","Cite as: "+au.map(x=>x.n).join(", ")+". "+$("title").value.replace(/[.\s]+$/,"")+". Sure In Bayane; "+new Date().getFullYear()+".","card");cite.translate=false;a.append(cite);$("review").replaceChildren(a)}
+function show(){S.forEach((s,i)=>s.hidden=i!==step);document.querySelectorAll(".tabs span").forEach((s,i)=>s.classList.toggle("on",i===step));$("back").hidden=!step;$("next").textContent=step===3?"Submit for review":"Next";if(step===3)review();say("");scrollTo(0,0)}
+$("next").onclick=()=>{const e=check();if(e){say(e.m);$(e.i).scrollIntoView({block:"center"});$(e.i).focus();return}if(step===3)return submit();step++;show()};
+$("back").onclick=()=>{step--;show()};
+try{const d=JSON.parse(localStorage.getItem("draft2"));if(d){saved.forEach((i,n)=>$(i).value=d.v[n]||"");kws=d.kws||[];(d.s||[]).forEach(x=>addSec(...x))}}catch{}
+init();
+</script></body></html>
