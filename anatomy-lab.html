@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sure In Bayane — Anatomy Atlas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(13, 27, 45, .92);
+      --line: rgba(148, 183, 216, .18);
+      --text: #edf6ff;
+      --muted: #9db2c8;
+      --cyan: #55d9e8;
+      --blue: #4f8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(ellipse at 50% 10%, #173a58 0%, #0a1a2b 42%, #050b14 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    header {
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:18px 24px; border-bottom:1px solid var(--line);
+      background:rgba(4,12,22,.7); backdrop-filter:blur(14px);
+    }
+    .brand { font-weight:800; letter-spacing:.3px; }
+    .brand span { color:var(--cyan); }
+    .sub { color:var(--muted); font-size:12px; margin-top:4px; }
+    .actions { display:flex; flex-wrap:wrap; gap:8px; }
+    button, .file-label {
+      border:1px solid rgba(85,217,232,.35); color:var(--text);
+      background:linear-gradient(135deg, rgba(33,100,139,.45), rgba(24,57,91,.55));
+      padding:10px 13px; border-radius:10px; cursor:pointer; font-weight:650;
+      font-size:13px;
+    }
+    button:hover, .file-label:hover { border-color:var(--cyan); background:rgba(40,116,151,.55); }
+    input[type=file] { display:none; }
+    main {
+      display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px;
+      padding:16px; max-width:1600px; margin:auto;
+    }
+    .viewer-wrap {
+      min-height:72vh; position:relative; overflow:hidden; border:1px solid var(--line);
+      border-radius:18px; background:radial-gradient(ellipse at 50% 45%, #173b59 0%, #0b1c30 48%, #07111e 100%);
+      box-shadow:0 24px 70px rgba(0,0,0,.28);
+    }
+    #viewer { position:absolute; inset:0; }
+    #viewer canvas { display:block; width:100%; height:100%; }
+    .hint {
+      position:absolute; left:18px; bottom:16px; padding:9px 12px;
+      color:#c5d8e9; background:rgba(3,10,19,.65); border:1px solid var(--line);
+      border-radius:10px; font-size:12px; pointer-events:none;
+    }
+    .empty {
+      position:absolute; inset:0; display:grid; place-items:center; text-align:center;
+      padding:24px; pointer-events:none;
+    }
+    .empty-card { max-width:420px; }
+    .empty-icon { font-size:48px; margin-bottom:12px; }
+    .empty h1 { margin:0 0 8px; font-size:clamp(22px,4vw,34px); }
+    .empty p { color:var(--muted); line-height:1.6; margin:0; }
+    aside {
+      border:1px solid var(--line); border-radius:18px; background:var(--panel);
+      padding:16px; min-height:72vh; display:flex; flex-direction:column; gap:14px;
+    }
+    .section-title { font-size:14px; font-weight:800; margin:0; }
+    .small { color:var(--muted); font-size:12px; line-height:1.5; }
+    #parts {
+      display:flex; flex-direction:column; gap:7px; max-height:42vh; overflow:auto;
+    }
+    .part {
+      text-align:left; width:100%; display:flex; align-items:center; gap:9px;
+      background:rgba(255,255,255,.035); border:1px solid var(--line);
+      font-weight:550; overflow-wrap:anywhere;
+    }
+    .part.active { border-color:var(--cyan); background:rgba(46,174,193,.16); }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--cyan); flex:none; }
+    .info {
+      border-top:1px solid var(--line); padding-top:14px; margin-top:auto;
+    }
+    #selectedName { font-size:16px; font-weight:800; margin:8px 0; overflow-wrap:anywhere; }
+    .notice {
+      border:1px solid rgba(255,190,90,.28); background:rgba(255,190,90,.07);
+      color:#f2d7a6; border-radius:10px; padding:10px; font-size:11px; line-height:1.5;
+    }
+    @media(max-width:850px) {
+      header { align-items:flex-start; flex-direction:column; padding:15px; }
+      main { grid-template-columns:1fr; padding:10px; }
+      .viewer-wrap { min-height:58vh; }
+      aside { min-height:auto; }
+      #parts { max-height:230px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">SURE IN <span>BAYANE</span> · ANATOMY ATLAS</div>
+      <div class="sub">Interactive 3D anatomy viewer</div>
+    </div>
+    <div class="actions">
+      <label class="file-label" for="modelFile">＋ Load GLB / GLTF</label>
+      <input id="modelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" />
+      <button id="resetView">Reset view</button>
+      <button id="wireframe">Wireframe: off</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="viewer-wrap">
+      <div id="viewer"></div>
+      <div class="empty" id="empty">
+        <div class="empty-card">
+          <div class="empty-icon">🫀</div>
+          <h1>Explore human anatomy in 3D</h1>
+          <p>Load one of your .glb or .gltf anatomy models. Rotate with one finger or mouse, zoom with pinch or scroll, and select a structure from the list.</p>
+        </div>
+      </div>
+      <div class="hint">Drag to rotate · Scroll / pinch to zoom</div>
+    </section>
+
+    <aside>
+      <div>
+        <h2 class="section-title">MODEL STRUCTURES</h2>
+        <p class="small" id="modelStatus">No model loaded yet. Choose a GLB or GLTF file.</p>
+      </div>
+      <div id="parts"><p class="small">The model's mesh names will appear here after loading.</p></div>
+      <div class="info">
+        <div class="section-title">SELECTED STRUCTURE</div>
+        <div id="selectedName">Nothing selected</div>
+        <p class="small" id="selectedInfo">Select a structure from the list to highlight it in the 3D model.</p>
+      </div>
+      <div class="notice">
+        Educational viewer only. Names come from the uploaded 3D model. They are not verified medical labels or clinical guidance.
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+    import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+    const host = document.getElementById('viewer');
+    const empty = document.getElementById('empty');
+    const partsEl = document.getElementById('parts');
+    const statusEl = document.getElementById('modelStatus');
+    const selectedName = document.getElementById('selectedName');
+    const selectedInfo = document.getElementById('selectedInfo');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a1b2c);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1000);
+    camera.position.set(3.2, 2.1, 4.2);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.2;
+    controls.maxDistance = 80;
+
+    scene.add(new THREE.HemisphereLight(0xb9e8ff, 0x172235, 2.0));
+    const key = new THREE.DirectionalLight(0xffffff, 2.6);
+    key.position.set(4, 7, 5); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x4bd8ee, 1.8);
+    rim.position.set(-5, 2, -4); scene.add(rim);
+
+    const grid = new THREE.GridHelper(12, 24, 0x24516c, 0x18364b);
+    grid.position.y = -1.6; grid.material.transparent = true; grid.material.opacity = 0.25;
+    scene.add(grid);
+
+    let currentModel = null;
+    let selected = null;
+    let wire = false;
+    let originalMaterials = new Map();
+    let modelMeshes = [];
+
+    function resize() {
+      const w = host.clientWidth || 1, h = host.clientHeight || 1;
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    new ResizeObserver(resize).observe(host);
+    resize();
+
+    function frameObject(object) {
+      const box = new THREE.Box3().setFromObject(object);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      object.position.sub(center);
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const distance = maxDim * 1.8;
+      camera.position.set(distance * 0.85, distance * 0.55, distance * 1.05);
+      controls.target.set(0, 0, 0);
+      controls.update();
+      grid.position.y = -Math.max(size.y * 0.62, 0.2);
+    }
+
+    function restoreSelection() {
+      if (!selected) return;
+      const mats = originalMaterials.get(selected);
+      if (mats) selected.material = Array.isArray(mats) ? mats.map(m => m.clone()) : mats.clone();
+      selected = null;
+    }
+
+    function chooseMesh(mesh, button) {
+      restoreSelection();
+      document.querySelectorAll('.part').forEach(el => el.classList.remove('active'));
+      button.classList.add('active');
+      selected = mesh;
+      const source = originalMaterials.get(mesh);
+      if (source) {
+        const glow = (m) => {
+          const c = m.clone();
+          if (c.color) c.color.lerp(new THREE.Color(0x39d9ed), 0.55);
+          if ('emissive' in c) { c.emissive = new THREE.Color(0x087d91); c.emissiveIntensity = 0.65; }
+          return c;
+        };
+        mesh.material = Array.isArray(source) ? source.map(glow) : glow(source);
+      }
+      selectedName.textContent = mesh.name || 'Unnamed structure';
+      selectedInfo.textContent = 'This is the structure name stored inside the 3D file. Add reviewed anatomy descriptions in a later content-mapping step.';
+    }
+
+    function buildParts() {
+      partsEl.innerHTML = '';
+      modelMeshes = [];
+      currentModel.traverse(obj => {
+        if (obj.isMesh) modelMeshes.push(obj);
+      });
+      if (!modelMeshes.length) {
+        partsEl.innerHTML = '<p class="small">No mesh structures were found in this file.</p>';
+        return;
+      }
+      modelMeshes.forEach((mesh, i) => {
+        originalMaterials.set(mesh, Array.isArray(mesh.material) ? mesh.material.map(m => m.clone()) : mesh.material.clone());
+        const button = document.createElement('button');
+        button.className = 'part';
+        const dot = document.createElement('span'); dot.className = 'dot';
+        const label = document.createElement('span');
+        label.textContent = mesh.name || `Structure ${i + 1}`;
+        button.append(dot, label);
+        button.addEventListener('click', () => chooseMesh(mesh, button));
+        partsEl.appendChild(button);
+      });
+      statusEl.textContent = `${modelMeshes.length} mesh structure(s) found. Select one to highlight it.`;
+    }
+
+    document.getElementById('modelFile').addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      statusEl.textContent = `Loading ${file.name}…`;
+      try {
+        const loader = new GLTFLoader();
+        loader.load(url, (gltf) => {
+          if (currentModel) {
+            scene.remove(currentModel);
+            currentModel.traverse(obj => {
+              if (obj.geometry) obj.geometry.dispose();
+            });
+          }
+          originalMaterials.clear(); selected = null;
+          currentModel = gltf.scene;
+          scene.add(currentModel);
+          frameObject(currentModel);
+          buildParts();
+          empty.style.display = 'none';
+          selectedName.textContent = 'Nothing selected';
+          selectedInfo.textContent = 'Choose a structure from the list.';
+          URL.revokeObjectURL(url);
+        }, undefined, (error) => {
+          console.error(error);
+          statusEl.textContent = 'Could not load this model. Try a valid .glb or .gltf file.';
+          URL.revokeObjectURL(url);
+        });
+      } catch (error) {
+        console.error(error);
+        statusEl.textContent = 'An error occurred while opening the model.';
+        URL.revokeObjectURL(url);
+      }
+    });
+
+    document.getElementById('resetView').addEventListener('click', () => {
+      if (currentModel) frameObject(currentModel);
+    });
+    document.getElementById('wireframe').addEventListener('click', (event) => {
+      wire = !wire;
+      modelMeshes.forEach(mesh => {
+        const set = m => { m.wireframe = wire; };
+        if (Array.isArray(mesh.material)) mesh.material.forEach(set); else set(mesh.material);
+      });
+      event.currentTarget.textContent = `Wireframe: ${wire ? 'on' : 'off'}`;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
