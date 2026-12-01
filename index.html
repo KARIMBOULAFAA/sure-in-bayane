@@ -218,6 +218,13 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
   .anat-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:#9bb7bf;font-size:12px}.anat-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#64e0d5;margin-right:6px}
   #anatMsg{color:#b7d0d6;font-size:13px;margin-top:12px}
   @media(min-width:850px){.anat-layout{grid-template-columns:minmax(0,1fr) 270px}.anat-info{align-content:start}.anat-info-card{padding:18px}}
+
+  @media(max-width:600px){
+    #anatBox{min-height:360px!important;height:360px!important}
+    #anatBox .ov{overflow:visible}
+    #anatBox .ttl{font-size:13px;letter-spacing:.2px}
+    #anatBox .pp{transform:scale(.9);transform-origin:top right}
+  }
 </style>
 </head>
 <body>
@@ -1591,7 +1598,7 @@ await refresh()}
         const root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
         const sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3());
-        const sc = 2 / (Math.max(sz.x, sz.y, sz.z) || 1);
+        const sc = 2.25 / (Math.max(sz.x, sz.y, sz.z) || 1);
         const group = new THREE.Group(), wrap = new THREE.Group();
         root.position.sub(ctr); wrap.add(root); wrap.scale.setScalar(sc); group.add(wrap);
         scene.add(group); group.updateMatrixWorld(true);
@@ -1610,7 +1617,7 @@ await refresh()}
           p.c = c; p.base = p.mesh.position.clone();
           let d = c.clone(); if (d.length() < 0.05) d.set((Math.random() - .5), (Math.random() - .5), 0.3);
           p.dir = d.normalize();
-          p.local = p.dir.clone().multiplyScalar(0.55 / sc);
+          p.local = p.dir.clone().multiplyScalar(0.14 / sc);
         });
         group.visible = false;
         return { group, parts, name: o.name || "", total: T.inn + T.whole + T.exp + parts.length * T.step + T.fade + T.hold + T.out, lab: null };
@@ -1643,27 +1650,49 @@ await refresh()}
     function layoutLabels() {
       const o = cur; ov.replaceChildren(); o.lab = [];
       const v = new THREE.Vector3(), items = [];
+      const mobile = W < 430;
+      const fontSize = mobile ? 9.5 : 12;
+      const sidePad = mobile ? 6 : 12;
+      const maxChars = mobile ? 19 : 30;
       o.parts.forEach((p) => {
-        v.copy(p.c).addScaledVector(p.dir, 0.55).applyMatrix4(o.group.matrixWorld).project(camera);
-        items.push({ p, x: (v.x * .5 + .5) * W, y: (-v.y * .5 + .5) * H });
+        v.copy(p.c).addScaledVector(p.dir, 0.16).applyMatrix4(o.group.matrixWorld).project(camera);
+        const x = (v.x * .5 + .5) * W, y = (-v.y * .5 + .5) * H;
+        if (v.z < -1 || v.z > 1 || x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
+        items.push({ p, x, y, left: x < W / 2 });
       });
       [true, false].forEach((left) => {
-        const side = items.filter((it) => (it.x < W / 2) === left).sort((a, b) => a.y - b.y);
-        const gap = Math.max(18, Math.min(26, (H - 60) / Math.max(1, side.length)));
-        let prev = 44 - gap;
-        side.forEach((it) => { it.ly = Math.max(it.y, prev + gap); prev = it.ly; });
-        const over = prev - (H - 14);
-        if (over > 0) side.forEach((it) => { it.ly -= over; });
+        const side = items.filter(it => it.left === left).sort((a,b) => a.y-b.y);
+        if (!side.length) return;
+        const top = 34, bottom = H - 18;
+        const gap = Math.min(mobile ? 22 : 27, (bottom - top) / Math.max(1, side.length - 1));
+        side.forEach((it, i) => {
+          it.ly = Math.max(top + i * gap, Math.min(bottom - (side.length - 1 - i) * gap, it.y));
+        });
         side.forEach((it) => {
-          const t = svgEl("text", { "font-size": 13, "font-weight": 600, fill: "#e8ffff", "paint-order": "stroke", stroke: "#09202b", "stroke-width": 3, "stroke-linejoin": "round", "text-anchor": left ? "start" : "end", x: left ? 8 : W - 8, y: it.ly, opacity: 0 });
-          t.textContent = it.p.label; ov.append(t);
-          const len = t.getComputedTextLength ? t.getComputedTextLength() : 60;
-          const ex = left ? 8 + len + 6 : W - 8 - len - 6;
-          const ln = svgEl("line", { x1: it.x, y1: it.y, x2: ex, y2: it.ly - 4, stroke: "#72e4da", "stroke-width": 1.8, "stroke-linecap": "round" });
-          const L = Math.hypot(ex - it.x, it.ly - 4 - it.y) || 1;
+          const raw = String(it.p.label || "Anatomical structure");
+          const label = raw.length > maxChars ? raw.slice(0, maxChars - 1) + "…" : raw;
+          const tx = left ? sidePad : W - sidePad;
+          const anchor = left ? "start" : "end";
+          const t = svgEl("text", {
+            "font-size": fontSize, "font-weight": 650, fill: "#f1ffff",
+            "paint-order": "stroke", stroke: "#061923", "stroke-width": 3.2,
+            "stroke-linejoin": "round", "text-anchor": anchor,
+            x: tx, y: it.ly, opacity: 0
+          });
+          t.textContent = label; ov.append(t);
+          const len = t.getComputedTextLength ? t.getComputedTextLength() : label.length * fontSize * 0.56;
+          const textEdge = left ? tx + Math.min(len, W * 0.39) + 3 : tx - Math.min(len, W * 0.39) - 3;
+          const ln = svgEl("line", {
+            x1: it.x, y1: it.y, x2: textEdge, y2: it.ly - 3,
+            stroke: "#72e4da", "stroke-width": 1.35, "stroke-linecap": "round"
+          });
+          const L = Math.hypot(textEdge - it.x, it.ly - 3 - it.y) || 1;
           ln.style.strokeDasharray = L; ln.style.strokeDashoffset = L;
-          const dot = svgEl("circle", { cx: it.x, cy: it.y, r: 4, fill: "#72e4da", stroke: "#08212b", "stroke-width": 1.5, opacity: 0 });
-          ov.append(ln, dot);
+          const dot = svgEl("circle", {
+            cx: it.x, cy: it.y, r: mobile ? 3 : 3.7,
+            fill: "#72e4da", stroke: "#08212b", "stroke-width": 1.3, opacity: 0
+          });
+          ov.insertBefore(ln, t); ov.append(dot);
           o.lab.push({ it, t, ln, dot, L });
         });
       });
@@ -1681,8 +1710,8 @@ await refresh()}
       cv.style.opacity = vis.toFixed(3);
       o.group.scale.setScalar(0.82 + 0.18 * vis);
       const e = ease((lt - T.inn - T.whole) / T.exp);
-      o.group.rotation.y = reduce ? 0 : 0.6 * Math.sin(lt * 0.0012) * (1 - e);
-      o.group.rotation.x = reduce ? 0 : 0.08 * Math.sin(lt * 0.0009) * (1 - e);
+      o.group.rotation.y = reduce ? 0 : 0.18 * Math.sin(lt * 0.0008) * (1 - e);
+      o.group.rotation.x = reduce ? 0 : 0.025 * Math.sin(lt * 0.0007) * (1 - e);
       o.parts.forEach((p) => p.mesh.position.copy(p.base).addScaledVector(p.local, e));
       o.group.updateMatrixWorld(true);
       const lb = lt - T.inn - T.whole - T.exp;
@@ -1713,10 +1742,10 @@ await refresh()}
         } catch { if (opts.onFail) opts.onFail(); return; }
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0x000000, 0);
         scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50); camera.position.set(0, 0, 6.2);
-        scene.add(new THREE.AmbientLight(0xd8f4ff, 1.25));
-        const d1 = new THREE.DirectionalLight(0xffffff, 1.25); d1.position.set(2, 3, 4); scene.add(d1);
-        const d2 = new THREE.DirectionalLight(0x65d8d0, 0.8); d2.position.set(-3, -1, -2); scene.add(d2);
+        camera = new THREE.PerspectiveCamera(29, 1, 0.1, 80); camera.position.set(0, 0, 4.8);
+        scene.add(new THREE.AmbientLight(0xd8f4ff, 0.72));
+        const d1 = new THREE.DirectionalLight(0xffffff, 0.95); d1.position.set(2, 3, 4); scene.add(d1);
+        const d2 = new THREE.DirectionalLight(0x65d8d0, 0.42); d2.position.set(-3, -1, -2); scene.add(d2);
         size();
         if (window.ResizeObserver) { ro = new ResizeObserver(size); ro.observe(host); }
         last = performance.now(); raf = requestAnimationFrame(frame);
