@@ -191,17 +191,33 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
 .ib-msg{margin:10px 12px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--main);border-radius:12px;background:var(--bg)}.ib-msg p{margin:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}.ib-msg .reply{background:var(--soft);border-radius:8px;padding:8px;margin-top:8px}
 .ib-st{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--main);margin-left:6px}.ib-faq{margin:12px}.ib-faq summary{cursor:pointer;padding:10px 0;font-weight:600}.ib-faq p{margin:0 0 10px;color:var(--mute)}
 
-  /* ---- anatomy player ---- */
-  .anat-wrap { margin:6px 0 4px; }
-  .anat { position:relative; height:340px; overflow:hidden; border-radius:16px; background:transparent; }
-  .anat.big { height:min(560px,72vh); }
-  .anat canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  .anat svg.ov { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  .anat .ttl { position:absolute; left:12px; top:10px; font:700 15px var(--display); color:var(--navy); letter-spacing:-.01em; }
-  .anat .pp { position:absolute; right:10px; top:8px; width:36px; height:36px; padding:0; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--teal); font-size:15px; line-height:1; cursor:pointer; }
-  .anat-chips { display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; }
-  .anat-chips button { flex:none; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:20px; padding:6px 14px; font:inherit; font-size:14px; cursor:pointer; }
-  .anat-chips button.on { border-color:var(--teal); color:var(--teal); font-weight:600; }
+  /* ---- immersive anatomy lab ---- */
+  #v-anatomy{background:#071923;color:#e9f6f7;border:1px solid #1c4553;border-radius:22px;padding:clamp(14px,3vw,28px);box-shadow:0 24px 70px rgba(2,18,28,.16)}
+  #v-anatomy h2{color:#f2fbfc;font-size:clamp(26px,4vw,38px);margin:0 0 6px}
+  #v-anatomy .meta{color:#a9c2c9;line-height:1.65}
+  .anat-wrap{position:relative;margin:14px 0 24px;padding:10px;border:1px solid #234653;border-radius:20px;background:radial-gradient(ellipse at 50% 38%,#19404b 0%,#0d2935 48%,#071923 82%);box-shadow:inset 0 0 70px #020b12,0 18px 42px rgba(2,18,28,.18);overflow:hidden}
+  .anat-wrap .anat{height:clamp(300px,48vw,520px);min-height:300px;background:transparent}
+  .anat-wrap .anat canvas{background:transparent}
+  .anat-wrap .anat .ttl{color:#f1ffff;text-shadow:0 2px 12px #000}
+  .anat-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 10px}
+  .anat-upload{display:inline-flex;align-items:center;gap:8px;border:1px solid #3b7580;background:#10313d;color:#dffafa;border-radius:12px;padding:10px 14px;font:600 14px var(--display);cursor:pointer}
+  .anat-upload input{display:none}.anat-hint{font-size:12px;color:#91adb6}
+  .anat-chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 14px;scrollbar-width:thin}
+  .anat-chips button{flex:none;border:1px solid #315461;background:#102c38;color:#c5dce1;border-radius:12px;padding:9px 15px;font:600 13px var(--display);cursor:pointer}
+  .anat-chips button.on,.anat-chips button:focus{border-color:#65d8d0;background:#16434a;color:#fff;outline:none;box-shadow:0 0 0 2px #65d8d033}
+  .anat-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .anat-stage{position:relative;min-width:0;overflow:hidden;border:1px solid #234653;border-radius:20px;background:radial-gradient(ellipse at 50% 42%,#19404b 0%,#0d2935 42%,#081923 78%);box-shadow:inset 0 0 80px #06131d}
+  .anat{position:relative;height:min(66vh,620px);min-height:390px;overflow:hidden;background:transparent}
+  .anat.big{height:min(66vh,620px)}.anat canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .anat svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .anat .ttl{position:absolute;left:16px;top:14px;font:700 15px var(--display);color:#e9ffff;letter-spacing:.02em;text-shadow:0 2px 12px #000}
+  .anat .pp{position:absolute;right:14px;top:12px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #4e8790;background:#10323d;color:#a7f3ed;font-size:15px;cursor:pointer}
+  .anat-info{display:grid;grid-template-columns:1fr;gap:10px}
+  .anat-info-card{border:1px solid #244653;border-radius:16px;background:linear-gradient(145deg,#102d39,#0b202b);padding:16px}
+  .anat-info-card h3{margin:0 0 8px;color:#e9fbfc;font-size:16px}.anat-info-card p{margin:0;color:#a9c2c9;font-size:14px;line-height:1.65}
+  .anat-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;color:#9bb7bf;font-size:12px}.anat-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#64e0d5;margin-right:6px}
+  #anatMsg{color:#b7d0d6;font-size:13px;margin-top:12px}
+  @media(min-width:850px){.anat-layout{grid-template-columns:minmax(0,1fr) 270px}.anat-info{align-content:start}.anat-info-card{padding:18px}}
 </style>
 </head>
 <body>
@@ -272,11 +288,18 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
   </section>
 
   <section class="view" id="v-anatomy">
-    <h2>Anatomy</h2>
-    <p class="meta" style="margin:0 0 6px">Pick an organ, or let the animation run: each organ appears whole, separates into parts, and every part gets its name.</p>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><div style="color:#75d9d2;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px">SIB · Interactive learning</div><h2>Anatomy laboratory</h2>
+      <p class="meta" style="margin:0;max-width:680px">Explore anatomical structures in 3D. Rotate, zoom, pause the animation and follow the labels to identify each visible part.</p></div>
+    </div>
+    <div class="anat-toolbar"><label class="anat-upload">＋ Load anatomy models (.glb)<input id="anatFileInput" type="file" accept=".glb,model/gltf-binary" multiple></label><span class="anat-hint">Select multiple complete GLB models together. Rejoin numbered split parts before selecting.</span></div>
     <div class="anat-chips" id="anatChips"></div>
-    <div class="anat big" id="anatBox"></div>
-    <div id="anatMsg"></div>
+    <div class="anat-layout"><div class="anat-stage"><div class="anat big" id="anatBox"></div><div class="anat-legend"><span>Part labels</span><span>3D model · drag to rotate / scroll to zoom</span></div></div>
+      <aside class="anat-info"><div class="anat-info-card"><h3 id="anatSelectedTitle">Selected system</h3><p id="anatSelectedDesc">Choose a body system above to explore its 3D model and anatomical structures.</p></div>
+      <div class="anat-info-card"><h3>How to explore</h3><p>Use one finger to rotate the model on mobile. Pinch to zoom. Tap the pause control to stop the animation while reading the labels.</p></div>
+      <div class="anat-info-card"><h3>Learning note</h3><p>Names shown by the model depend on the labels embedded in the 3D file. For a complete atlas, each mesh should have a clear anatomical name and a verified description.</p></div></aside>
+    </div>
+    <div id="anatMsg" role="status"></div>
   </section>
 
   <section class="view" id="v-search">
@@ -1632,14 +1655,14 @@ await refresh()}
         const over = prev - (H - 14);
         if (over > 0) side.forEach((it) => { it.ly -= over; });
         side.forEach((it) => {
-          const t = svgEl("text", { "font-size": 13, "font-weight": 600, fill: "#0b3b4a", "text-anchor": left ? "start" : "end", x: left ? 8 : W - 8, y: it.ly, opacity: 0 });
+          const t = svgEl("text", { "font-size": 13, "font-weight": 600, fill: "#e8ffff", "paint-order": "stroke", stroke: "#09202b", "stroke-width": 3, "stroke-linejoin": "round", "text-anchor": left ? "start" : "end", x: left ? 8 : W - 8, y: it.ly, opacity: 0 });
           t.textContent = it.p.label; ov.append(t);
           const len = t.getComputedTextLength ? t.getComputedTextLength() : 60;
           const ex = left ? 8 + len + 6 : W - 8 - len - 6;
-          const ln = svgEl("line", { x1: it.x, y1: it.y, x2: ex, y2: it.ly - 4, stroke: "#0e7c86", "stroke-width": 1.4, "stroke-linecap": "round" });
+          const ln = svgEl("line", { x1: it.x, y1: it.y, x2: ex, y2: it.ly - 4, stroke: "#72e4da", "stroke-width": 1.8, "stroke-linecap": "round" });
           const L = Math.hypot(ex - it.x, it.ly - 4 - it.y) || 1;
           ln.style.strokeDasharray = L; ln.style.strokeDashoffset = L;
-          const dot = svgEl("circle", { cx: it.x, cy: it.y, r: 3.2, fill: "#0e7c86", opacity: 0 });
+          const dot = svgEl("circle", { cx: it.x, cy: it.y, r: 4, fill: "#72e4da", stroke: "#08212b", "stroke-width": 1.5, opacity: 0 });
           ov.append(ln, dot);
           o.lab.push({ it, t, ln, dot, L });
         });
@@ -1691,9 +1714,9 @@ await refresh()}
         renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.setClearColor(0x000000, 0);
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50); camera.position.set(0, 0, 6.2);
-        scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-        const d1 = new THREE.DirectionalLight(0xffffff, 0.9); d1.position.set(2, 3, 4); scene.add(d1);
-        const d2 = new THREE.DirectionalLight(0xbfe9ee, 0.5); d2.position.set(-3, -1, -2); scene.add(d2);
+        scene.add(new THREE.AmbientLight(0xd8f4ff, 1.25));
+        const d1 = new THREE.DirectionalLight(0xffffff, 1.25); d1.position.set(2, 3, 4); scene.add(d1);
+        const d2 = new THREE.DirectionalLight(0x65d8d0, 0.8); d2.position.set(-3, -1, -2); scene.add(d2);
         size();
         if (window.ResizeObserver) { ro = new ResizeObserver(size); ro.observe(host); }
         last = performance.now(); raf = requestAnimationFrame(frame);
@@ -1718,7 +1741,8 @@ await refresh()}
     if (!m) { msg.replaceChildren(el("div", { className: "msg", textContent: "Anatomy models are coming soon." })); chips.replaceChildren(); $("anatBox").replaceChildren(); return; }
     msg.replaceChildren();
     anatStop();
-    const btns = m.organs.map((o, i) => el("button", { type: "button", textContent: o.name || ("Organ " + (i + 1)), onclick: () => anatInst && anatInst.goto(i) }));
+    setAnatDescription(m.organs[0] && m.organs[0].name);
+    const btns = m.organs.map((o, i) => el("button", { type: "button", textContent: o.name || ("Organ " + (i + 1)), onclick: () => { setAnatDescription(o.name); anatInst && anatInst.goto(i); } }));
     chips.replaceChildren(...btns);
     anatInst = makeAnatomy($("anatBox"), {
       onOrgan: (i) => btns.forEach((b, k) => b.classList.toggle("on", k === i)),
@@ -1726,6 +1750,49 @@ await refresh()}
     });
     anatInst.start(0);
   }
+
+  const ANAT_DESCRIPTIONS = {
+    Skeleton:"The skeletal system supports the body, protects vital organs and provides attachment points for muscles. Explore the skull, spine, ribs, pelvis and limb bones.",
+    Neurology:"Explore anatomical structures related to the nervous system, including the brain, spinal pathways and associated structures. Model labels depend on the source file.",
+    Angiology:"Explore the vascular system: arteries, veins and related anatomical pathways that transport blood throughout the body.",
+    Myology:"Explore skeletal muscles, their groups and spatial relationships. Muscle names should be checked against a trusted anatomy reference.",
+    Splanchnology:"Explore the internal organs and viscera, including the digestive, respiratory and urogenital systems.",
+    "Muscular insertions":"Explore muscle attachment and insertion locations and how muscles connect with the skeleton."
+  };
+  function setAnatDescription(name){
+    $("anatSelectedTitle").textContent=name||"Selected system";
+    $("anatSelectedDesc").textContent=ANAT_DESCRIPTIONS[name]||"Explore this 3D anatomical model. Rotate it and follow the labels to identify individual structures.";
+  }
+  const anatFileInput=$("anatFileInput");
+  let anatLocalUrls=[];
+  if(anatFileInput) anatFileInput.addEventListener("change", async (ev)=>{
+    const files=Array.from(ev.target.files||[]).filter(f=>f.name.toLowerCase().endsWith(".glb"));
+    if(!files.length){ $("anatMsg").textContent="Please choose one or more complete .glb files."; return; }
+    anatStop();
+    anatLocalUrls.forEach(URL.revokeObjectURL); anatLocalUrls=[];
+    const organs=files.map(file=>{
+      const url=URL.createObjectURL(file); anatLocalUrls.push(url);
+      const name=file.name.replace(/\.glb$/i,"").replace(/[_-]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+      return {name,file:url,parts:{}};
+    });
+    ANAT={organs}; anatTried=true;
+    const chips=$("anatChips"); chips.replaceChildren();
+    organs.forEach((o,i)=>{
+      const b=el("button",{type:"button",textContent:o.name,className:i===0?"on":""});
+      b.addEventListener("click",()=>{ setAnatDescription(o.name); anatInst&&anatInst.goto(i); });
+      chips.append(b);
+    });
+    setAnatDescription(organs[0].name);
+    $("anatMsg").textContent=`${organs.length} model(s) selected. The models will be previewed one after another.`;
+    anatInst=makeAnatomy($("anatBox"),{
+      onFail:()=>{$("anatMsg").textContent="A selected model could not be loaded. Check that each file is a complete, valid GLB."},
+      onOrgan:i=>{
+        chips.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("on",k===i));
+        $("anatMsg").textContent=`Showing ${organs[i].name}. Drag to rotate and use your device zoom gesture.`;
+      }
+    });
+    anatInst.start(0); ev.target.value="";
+  });
 
   /* ---------- select lists ---------- */
   const ROLES = ["Medical student", "Resident / intern", "Doctor", "Researcher", "Professor / lecturer", "Other health professional"];
