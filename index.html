@@ -554,6 +554,8 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
     <div id="infoMsg"></div>
   </section>
 
+  <section class="view" id="v-pros"><h2>Our Professionals</h2><p class="meta">Verified doctors, students, professors, researchers and health professionals who chose to appear here.</p><div id="prosBox"></div></section>
+
   <section class="view" id="v-inbox"><div id="inboxBox"></div></section>
 
   <section class="view" id="v-author">
@@ -564,8 +566,9 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
         <div class="author-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m8 0a4 4 0 1 0 0-8 4 4 0 0 0 0 8M1 20v-1c0-3 3-5 7-5s7 2 7 5v1zm13-6c1-.6 2.2-1 3.5-1 3.2 0 5.5 1.8 5.5 4v3h-6v-1c0-2-1.1-3.8-3-5"/></svg><div><b id="au-followers">0</b><span>Followers</span></div></div>
         <div class="author-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h10l5 5v15H5zm9 1.8V8h4.2M8 12h8v1.8H8zm0 4h8v1.8H8z"/></svg><div><b id="au-citations" title="Citation count from OpenAlex for published works with a DOI">—</b><span>Citations</span></div></div>
       </div>
-      <div class="author-actions"><button id="au-follow-btn" class="author-follow" type="button" hidden>Follow</button></div>
+      <div class="author-actions"><button id="au-follow-btn" class="author-follow" type="button" hidden>Follow</button><span id="au-report"></span></div>
     </div>
+    <div id="au-vsec"></div>
     <p id="au-bio"></p>
     <h3>Published research</h3>
     <div id="au-list"></div>
@@ -581,7 +584,7 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
     "https://dysugrfetryiygkrrxcy.supabase.co",
     "sb_publishable_1sFkhrREpdZjNiulfGFYSw_btI_QJCN"
   );
-  if (window.SIBVerify) SIBVerify.init(sb, { lang: 'en' });
+  if (window.SIBVerify) SIBVerify.init(sb, { lang: 'en', makeAvatar: (u, n, s) => avatar(u, n, s), onOpenAuthor: (id) => openAuthor(id) });
   const $ = (id) => document.getElementById(id);
   let user = null;
 
@@ -598,8 +601,16 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
     box.replaceChildren(text ? el("div", { className: "msg" + (err ? " err" : ""), textContent: text }) : "");
   }
 
+  window.addEventListener("sib-verify-open", (e) => {
+    if (window.SIBVerify && e.detail.userId === window.__auId) {
+      SIBVerify.renderSection($("au-vsec"), window.__auId);
+      $("au-vsec").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+  async function loadPros() { if (window.SIBVerify) await SIBVerify.renderDirectory($("prosBox")); }
+
   /* ---------- navigation ---------- */
-  const views = ["home", "anatomy", "search", "auth", "signup", "people", "reset", "submit", "profile", "info", "inbox", "author", "admin", "about"];
+  const views = ["home", "anatomy", "search", "auth", "signup", "people", "reset", "submit", "profile", "info", "inbox", "author", "admin", "about", "pros"];
   let nearbyRaf = 0;
   function show(name) {
     views.forEach((v) => $("v-" + v).classList.toggle("on", v === name));
@@ -618,6 +629,7 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
     if (name === "inbox") openInbox();
     if (name === "profile" || name === "info") { say("infoMsg", ""); loadProfile(); }
     if (name === "people") loadPeople();
+    if (name === "pros") loadPros();
     if (name === "admin") loadAdmin();
   }
   let me = null, isAdmin = false;
@@ -648,6 +660,7 @@ body.inbox-open main{max-width:620px;padding:0}body.inbox-open #v-inbox{border-r
     add("Search research", () => go("search"));
     add("Anatomy", () => go("anatomy"));
     add("Find researchers", () => go("people"));
+    add("Our Professionals", () => go("pros"));
     const rg = el("a", { href: "research-groups.html", textContent: "Research groups" }); rg.setAttribute("role", "menuitem"); menu.append(rg);
     add("About and terms", () => go("about"));
     if (user) { add("My profile", () => go("profile")); add("Messages", () => { go("inbox"); }); if (isAdmin) add("Review submissions", () => go("admin")); add("Sign out", async () => { await sb.auth.signOut(); show("home"); }); }
@@ -687,11 +700,11 @@ const f=el("div",null,"ib-form"),k=el("select"),t=el("textarea"),sendB=btn("p","
 k.setAttribute("aria-label","Type");t.maxLength=3000;t.placeholder="Describe the problem or your suggestion";t.setAttribute("aria-label","Message");KINDS.forEach(([a,b])=>{const o=el("option",b);o.value=a;k.append(o)});f.append(el("h3","Report a problem"),k,t,sendB);v.append(f);
 if(D.sup.length){v.append(el("h3","Your messages","ib-h"));D.sup.forEach(m=>{const c=el("div",null,"ib-msg"),h=el("b",(KINDS.find(x=>x[0]===m.kind)||[0,"Message"])[1]),s=el("span",STL[m.status]||m.status,"ib-st");h.append(s);c.append(h,el("span"," "+when(m.created_at),"ib-date"),el("p",m.message));if(m.admin_reply){const r=el("div",null,"reply");r.append(el("b","Reply"),el("p",m.admin_reply));c.append(r)}v.append(c)})}
 const faq=el("div",null,"ib-faq");faq.append(el("h3","Common questions","ib-h"));[["How do I publish my research?","Open your profile, choose Share research, fill in the form and send it. An admin reviews it before it appears on the site."],["How do I complete my profile?","Open Messages, then Notifications, then Account. Fill in your university, specialty and bio."],["How do I find other researchers?","Open the Researchers directory and search by university, city or specialty."],["Who can see my email?","Nobody. Your email is never shown on your profile or in the directory."]].forEach(([a,b])=>{const d=el("details"),s=el("summary",a);d.append(s,el("p",b));faq.append(d)});v.append(faq)}
-const review=()=>D.nt.filter(n=>/^(Published|Rejected):/.test(n.body)),square=()=>D.nt.filter(n=>!/^Rejected:/.test(n.body)),fresh=l=>l.filter(n=>!n.read_at).length,pending=()=>D.rq.filter(x=>x.status==="pending");
+const review=()=>D.nt.filter(n=>/^(Published|Rejected):|^Verification (approved|rejected|withdrawn):/.test(n.body)),square=()=>D.nt.filter(n=>!/^Rejected:|^Verification (approved|rejected|withdrawn):/.test(n.body)),fresh=l=>l.filter(n=>!n.read_at).length,pending=()=>D.rq.filter(x=>x.status==="pending");
 async function seen(list){const ids=list.filter(n=>!n.read_at).map(n=>n.id);if(!ids.length)return;const at=new Date().toISOString();const r=await sb.from("sib_notifications").update({read_at:at}).in("id",ids);if(!r.error){list.forEach(n=>n.read_at=n.read_at||at);renderInbox()}}
 function row(icon,title,sub,date,count,go){const r=btn("ib-row",null,go),ic=el("span",icon,"ib-ic"),t=el("span",null,"ib-tx");if(count)ic.append(el("span",String(count),"ib-n"));t.append(el("b",title),el("span",sub,"ib-sub"));r.append(ic,t,el("span",date,"ib-date"));return r}
 function chips(box,list){const c=el("div",null,"ib-chips");list.forEach(x=>c.append(btn(chip===x?"on":"",x,()=>{chip=x;draw()})));box.append(c)}
-function note(n){const bad=/^Rejected:| declined /.test(n.body),d=row(bad?"✕":"✓",bad?(n.body.startsWith("Rejected")?"Research rejected":"Co-author declined"):n.body.startsWith("Published")?"Research published":"Co-author update",n.body,when(n.created_at),n.read_at?0:1,async()=>{await seen([n]);if(n.research_id)location.href="research.html?id="+n.research_id;else draw()});return d}
+function note(n){const bad=/^Rejected:| declined |^Verification (rejected|withdrawn)/.test(n.body),d=row(bad?"✕":"✓",bad?(n.body.startsWith("Rejected")?"Research rejected":n.body.startsWith("Verification")?"Verification update":"Co-author declined"):n.body.startsWith("Published")?"Research published":n.body.startsWith("Verification")?"Verification":n.body.startsWith("New research")?"New research":"Co-author update",n.body,when(n.created_at),n.read_at?0:1,async()=>{await seen([n]);if(n.research_id)location.href="research.html?id="+n.research_id;else draw()});return d}
 function requests(v){const s=el("input",null,"ib-search");s.placeholder="Search";s.setAttribute("aria-label","Search");s.value=q;v.append(s);chips(v,["All","Archived"]);const l=el("div");v.append(l);
 const show=()=>{const items=D.rq.filter(x=>(chip==="Archived")===(x.status!=="pending")).map(x=>({...x,p:D.ps.find(p=>p.id===x.researches?.author_id)})).filter(x=>((x.p?.full_name||"")+" "+(x.researches?.title||"")).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>pins.includes(b.research_id)-pins.includes(a.research_id));
 l.replaceChildren(...items.map(x=>{const d=el("div",null,"ib-row"),t=el("div",null,"ib-tx"),a=el("div",null,"ib-acts"),pin=pins.includes(x.research_id),name=el("b",(pin?"📌 ":"")+(x.p?.full_name||"A researcher"));name.translate=false;
@@ -865,12 +878,14 @@ await refresh()}
     const verifyNode = el("span", { "data-sib-verify": id });
     $("au-verify").append(verifyNode);
     if (window.SIBVerify) await SIBVerify.decorate($("au-verify"));
+    window.__auId = id; $("au-vsec").replaceChildren();
+    const isVer = !!(window.SIBVerify && SIBVerify.isVerified(id));
     $("au-bio").textContent = p.bio || "";
 
     const stats = await sb.rpc("sib_profile_stats", { target_user: id });
     const stat = stats.data && stats.data[0];
     $("au-researches").textContent = stat ? Number(stat.research_count).toLocaleString() : "—";
-    $("au-followers").textContent = stat ? Number(stat.follower_count).toLocaleString() : "—";
+    $("au-followers").textContent = stat && stat.follower_count != null ? Number(stat.follower_count).toLocaleString() : "—";
     // Sum citation counts from OpenAlex only for published works with a DOI.
     $("au-citations").textContent = "—";
     async function loadCitations(rows) {
@@ -890,7 +905,9 @@ await refresh()}
     }
 
     const followBtn = $("au-follow-btn");
-    followBtn.hidden = id === (user && user.id);
+    followBtn.hidden = id === (user && user.id) || !isVer;
+    $("au-report").replaceChildren();
+    if (isVer && user && id !== user.id) $("au-report").append(SIBVerify.reportButton(id));
     followBtn.disabled = false;
     followBtn.textContent = user ? "Follow" : "Sign in to follow";
     followBtn.classList.remove("on");
@@ -904,7 +921,7 @@ await refresh()}
       if (result.error) { say("profMsg", "Could not update follow: " + friendly(result.error), true); followBtn.disabled = false; return; }
       const refreshed = await sb.rpc("sib_profile_stats", { target_user: id });
       const current = refreshed.data && refreshed.data[0];
-      $("au-followers").textContent = current ? Number(current.follower_count).toLocaleString() : "—";
+      $("au-followers").textContent = current && current.follower_count != null ? Number(current.follower_count).toLocaleString() : "—";
       const following = !existing.data;
       followBtn.textContent = following ? "Following" : "Follow";
       followBtn.classList.toggle("on", following);
