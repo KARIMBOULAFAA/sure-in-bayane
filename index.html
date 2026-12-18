@@ -81,6 +81,14 @@
   .menu.on { display:block; }
   .menu button, .menu a { display:block; width:100%; text-align:left; background:#fff; color:var(--ink); border:0; border-bottom:1px solid var(--line); border-radius:0; padding:12px 14px; font-size:15px; text-decoration:none; }
   .menu > :last-child { border-bottom:0; }
+  .menu .more-btn { font-weight:700; color:var(--teal); display:flex; justify-content:space-between; align-items:center; }
+  .menu .more-btn::after { content:"\25BE"; transition:transform .15s; }
+  .menu .more-btn.open::after { transform:rotate(180deg); }
+  .menu .more-box { background:var(--soft,#f5f9f8); border-bottom:1px solid var(--line); }
+  .menu .more-box[hidden] { display:none; }
+  .menu .more-box button, .menu .more-box a { background:transparent; padding-inline-start:26px; font-size:14px; }
+  html[data-theme=dark] .menu .more-box { background:#0f1b21; }
+  html[data-theme=dark] .menu .more-btn { color:#7fdad2; }
 
   .av { border-radius:50%; object-fit:cover; background:var(--teal); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
   .pr-head { display:flex; align-items:center; gap:14px; margin-bottom:6px; }
@@ -1033,19 +1041,29 @@ body.inbox-open.inbox-chat main{max-width:900px}
   function renderNav() {
     const menu = $("menu");
     menu.replaceChildren();
-    const add = (label, fn) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("role", "menuitem"); b.onclick = () => { closeMenu(); fn(); }; menu.append(b); };
+    let host = menu;
+    const add = (label, fn) => { const b = el("button", { type: "button", textContent: label }); b.setAttribute("role", "menuitem"); b.onclick = () => { closeMenu(); fn(); }; host.append(b); };
+    const addLink = (label, href) => { const a = el("a", { href: href, textContent: label }); a.setAttribute("role", "menuitem"); host.append(a); };
     add("Home", () => go("home"));
     add("Search research", () => go("search"));
-    add("Anatomy", () => go("anatomy"));
+    addLink("Research groups", "research-groups.html");
+    addLink("Clinical cases", "clinical-cases.html");
     add("Medical Formation", () => go("formation"));
+    const moreBtn = el("button", { type: "button", className: "more-btn", textContent: "More" });
+    moreBtn.setAttribute("aria-expanded", "false");
+    const moreBox = el("div", { className: "more-box" });
+    moreBox.hidden = true;
+    moreBtn.onclick = (e) => { e.stopPropagation(); moreBox.hidden = !moreBox.hidden; moreBtn.setAttribute("aria-expanded", String(!moreBox.hidden)); moreBtn.classList.toggle("open", !moreBox.hidden); };
+    menu.append(moreBtn, moreBox);
+    host = moreBox;
+    add("Anatomy", () => go("anatomy"));
     add("Medical Internship", () => go("internship"));
     add("Find researchers", () => go("people"));
     add("Our Professionals", () => go("pros"));
     if (user) add("SIB Certificates", () => go("certificates"));
     add("Verify a certificate", () => go("verify-cert"));
-    const rg = el("a", { href: "research-groups.html", textContent: "Research groups" }); rg.setAttribute("role", "menuitem"); menu.append(rg);
-    const cc = el("a", { href: "clinical-cases.html", textContent: "Clinical cases" }); cc.setAttribute("role", "menuitem"); menu.append(cc);
     add("About and terms", () => go("about"));
+    host = menu;
     if (window.SIBSettings) add("Settings", () => SIBSettings.open());
     if (user) { add("My profile", () => go("profile")); add("Messages", () => { go("inbox"); }); if (isAdmin) { add("Review submissions", () => go("admin")); add("Certification administration", () => go("cert-admin")); } }
     else add("Sign in", () => go("auth"));
