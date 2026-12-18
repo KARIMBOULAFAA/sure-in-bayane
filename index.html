@@ -1044,6 +1044,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
     if (user) add("SIB Certificates", () => go("certificates"));
     add("Verify a certificate", () => go("verify-cert"));
     const rg = el("a", { href: "research-groups.html", textContent: "Research groups" }); rg.setAttribute("role", "menuitem"); menu.append(rg);
+    const cc = el("a", { href: "clinical-cases.html", textContent: "Clinical cases" }); cc.setAttribute("role", "menuitem"); menu.append(cc);
     add("About and terms", () => go("about"));
     if (window.SIBSettings) add("Settings", () => SIBSettings.open());
     if (user) { add("My profile", () => go("profile")); add("Messages", () => { go("inbox"); }); if (isAdmin) { add("Review submissions", () => go("admin")); add("Certification administration", () => go("cert-admin")); } }

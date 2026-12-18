@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b46">
+<meta name="robots" content="noindex">
+<title>الحالات السريرية | Sure In Bayane</title>
+<style>
+:root{--teal:#126b70;--navy:#123b46;--soft:#f5f9f8;--mint:#dcefeb;--paper:#fff;--ink:#12313e;--muted:#607783;--line:#d8e5e8;--red:#a33232;--ok:#14663a;--okbg:#d6f3e1;--shadow:0 2px 14px #123b4610}
+html[data-theme=dark]{color-scheme:dark;--paper:#0f1b21;--soft:#172a32;--mint:#1c3a40;--ink:#e3eff2;--muted:#9db5bd;--line:#2b444e;--navy:#bfe3ea;--teal:#1a8a90;--okbg:#17402b;--ok:#8be0ae;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+a{color:var(--teal);text-decoration:none}
+html[data-theme=dark] a{color:#7fdad2}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:#123b46;color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;height:60px}
+header.top .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff}
+header.top .brand small{display:block;font-weight:400;font-size:11px;opacity:.8;line-height:1.2}
+header.top .logo{width:38px;height:38px;border-radius:50%;background:#126b70;border:2px solid #5fd3dc;display:grid;place-items:center;font-size:20px;font-weight:700}
+header.top nav{display:flex;gap:2px;margin-inline-start:12px;overflow-x:auto;scrollbar-width:none}
+header.top nav a{color:#cfe3e7;padding:19px 12px;border-bottom:3px solid transparent;white-space:nowrap;font-size:14px}
+header.top nav a.on{color:#fff;border-bottom-color:#5fd3dc;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:14px 14px 60px}
+.crumbs{font-size:13px;color:var(--muted);margin:6px 2px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 15px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme=dark] .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.soft{background:var(--mint);border-color:transparent;color:var(--teal)}
+html[data-theme=dark] .btn.soft{color:#7fdad2}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--mint);color:var(--teal);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+html[data-theme=dark] .pill{color:#7fdad2}
+.pill.open{background:var(--okbg);color:var(--ok)}
+.pill.closed{background:#eee;color:#555}
+html[data-theme=dark] .pill.closed{background:#2b3a40;color:#b8c8ce}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;align-items:center}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 12px;min-height:42px}
+.toolbar input[type=search]{flex:1;min-width:180px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tabs button{border:1px solid var(--line);background:var(--paper);padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme=dark] .tabs button.on{background:var(--teal);border-color:var(--teal)}
+.case-item{display:grid;grid-template-columns:150px 1fr;gap:16px;cursor:pointer;transition:.15s}
+.case-item:hover{border-color:var(--teal);transform:translateY(-1px)}
+.case-item .thumb{width:150px;height:110px;border-radius:12px;background:#0b0f12;overflow:hidden;display:grid;place-items:center;color:#789;font-size:30px}
+.case-item .thumb img{width:100%;height:100%;object-fit:cover}
+.case-item h3{margin:6px 0 4px;color:var(--navy);font-size:18px}
+.case-item p{margin:0 0 8px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}
+.hero h1{margin:8px 0;font-size:26px;color:var(--navy)}
+.hero .sum{color:var(--muted);margin:0 0 12px}
+.imgs{display:flex;gap:10px;flex-wrap:wrap}
+.imgs figure{margin:0;width:200px}
+.imgs .im{width:200px;height:150px;border-radius:12px;background:#0b0f12;overflow:hidden;cursor:zoom-in;display:grid;place-items:center;color:#789}
+.imgs img{width:100%;height:100%;object-fit:cover}
+.imgs figcaption{font-size:12px;color:var(--muted);margin-top:3px}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--soft)}
+.box.refs{background:var(--mint);border-color:transparent}
+.box h3,.sec h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.refs a{margin-inline-end:16px}
+.q{font-weight:700}
+.cm{display:grid;grid-template-columns:48px 1fr;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--paper)}
+.cm.reply{margin-inline-start:34px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.cm .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cm .who b{color:var(--navy)}
+.cm .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 6px}
+.cm .acts{display:flex;gap:16px;align-items:center;color:var(--muted);font-size:13px}
+.cm .acts button{background:none;border:0;cursor:pointer;color:var(--muted);padding:2px 0}
+.cm .acts button.on{color:var(--teal);font-weight:700}
+.composer{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--paper)}
+.composer textarea{width:100%;min-height:70px;border:0;background:transparent;resize:vertical;outline:none}
+.composer .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.form label{display:block;font-weight:600;margin:14px 0 4px}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px}
+.form textarea{min-height:100px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;border:1px solid var(--line);border-radius:99px;padding:5px 12px;cursor:pointer;background:var(--paper)}
+.chips input{width:auto}
+.hint{font-size:12.5px;color:var(--muted)}
+.warn{background:#fff4d6;color:#6b4a00;border-radius:12px;padding:10px 14px;font-size:13.5px;margin:12px 0}
+html[data-theme=dark] .warn{background:#3b3216;color:#f0d58a}
+.files-prev{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.files-prev .fp{width:110px;font-size:12px}
+.files-prev img{width:110px;height:80px;object-fit:cover;border-radius:8px;display:block}
+.files-prev select{padding:4px 6px;font-size:12px;margin-top:3px}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps span{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps span.on{background:var(--teal)}
+.empty{text-align:center;color:var(--muted);padding:38px 10px}
+#toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#123b46;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:50}
+#toast.err{background:#a33232}
+#lb{position:fixed;inset:0;background:#000d;display:none;z-index:60;place-items:center;padding:16px}
+#lb.on{display:grid}
+#lb img{max-width:96vw;max-height:88vh;border-radius:8px;transition:transform .15s}
+#lb .bar{position:fixed;top:12px;inset-inline:12px;display:flex;justify-content:space-between;gap:8px}
+#lb .bar button{background:#fff2;border:0;color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer}
+.disc{font-size:12.5px;color:var(--muted);text-align:center;margin-top:18px}
+@media(max-width:720px){
+ .case-item{grid-template-columns:1fr}.case-item .thumb{width:100%;height:150px}
+ .hero{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.imgs figure,.imgs .im{width:calc(50% - 6px)}
+ .imgs figure{width:calc(50% - 6px)}.cm.reply{margin-inline-start:14px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo">ب</span><span>SIB Certification<small>Research • Collaborate • Learn</small></span></a>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="research-groups.html">المجتمع العلمي</a>
+    <a href="clinical-cases.html" class="on">الحالات السريرية</a>
+  </nav>
+</header>
+
+<main class="wrap" id="app"><div class="empty">جارٍ التحميل…</div></main>
+<div id="toast"></div>
+<div id="lb"><div class="bar"><button id="lbClose">إغلاق ✕</button><span><button id="lbIn">+</button> <button id="lbOut">−</button></span></div><img alt=""></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script src="./sib-verification.js"></script>
+<script>
+(function(){
+'use strict';
+/* ---------- config & theme ---------- */
+const SUPABASE_URL=window.BAYANE_SUPABASE_URL||'https://dysugrfetryiygkrrxcy.supabase.co';
+const SUPABASE_KEY=window.BAYANE_SUPABASE_ANON_KEY||'sb_publishable_1sFkhrREpdZjNiulfGFYSw_btI_QJCN';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function applyTheme(){let t='auto';try{t=localStorage.getItem('sib_theme')||'auto'}catch(e){}
+ const h=new Date().getHours();const dk=t==='dark'||(t==='auto'&&(h>=19||h<7));
+ document.documentElement.setAttribute('data-theme',dk?'dark':'light')}
+applyTheme();setInterval(applyTheme,60000);
+
+const SPECIALTIES=['أمراض القلب','الأشعة','جراحة القلب والصدر','الأعصاب','الطب الباطني','الجراحة العامة','طب الأطفال','أمراض الرئة','أمراض الجهاز الهضمي','أمراض الكلى','الغدد والسكري','أمراض الدم والأورام','أمراض النساء والتوليد','العظام والمفاصل','الطب النفسي','الجلدية','العيون','الأنف والأذن والحنجرة','الطب الشرعي','التخدير والإنعاش','طب الطوارئ','المختبر والبيولوجيا','أخرى'];
+const CASE_TYPES={diagnostic:'حالة تشخيصية',rare:'حالة نادرة',teaching:'حالة تعليمية',therapeutic:'قرار علاجي'};
+const EXAMS={xray:'أشعة X-ray',ct:'سكانير',mri:'IRM / MRI',echo:'إيكوغرافي',ecg:'ECG',other:'فحص آخر'};
+const $=(s,r=document)=>r.querySelector(s);
+const app=$('#app');
+let ME=null,CAN=false,MYPROF=null,saved=new Set();
+
+/* ---------- helpers ---------- */
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+ for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;
+  if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
+ for(const k of kids.flat()){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k))}return e}
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3800)}
+function ago(d){const s=Math.max(1,(Date.now()-new Date(d))/1000);
+ if(s<3600)return'منذ '+Math.ceil(s/60)+' دقيقة';if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';
+ if(s<2592000)return'منذ '+Math.floor(s/86400)+' يوم';return new Date(d).toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'})}
+function dateAr(d){return new Date(d).toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'})}
+function who(p){return (p&&p.full_name)||'عضو SIB'}
+function initials(n){return (n||'؟').trim().slice(0,1)}
+function avatar(p){const a=h('div',{class:'av'});if(p&&p.avatar_url){a.append(h('img',{src:p.avatar_url,alt:''}))}else a.textContent=initials(who(p));return a}
+const sigCache=new Map();
+async function signed(path){if(sigCache.has(path)&&sigCache.get(path).exp>Date.now())return sigCache.get(path).url;
+ const{data,error}=await sb.storage.from('clinical-case-files').createSignedUrl(path,3600);if(error)return null;
+ sigCache.set(path,{url:data.signedUrl,exp:Date.now()+3300e3});return data.signedUrl}
+async function profiles(ids){ids=[...new Set(ids.filter(Boolean))];const m={};if(!ids.length)return m;
+ const{data}=await sb.from('profiles').select('id,full_name,avatar_url,specialty,university').in('id',ids);(data||[]).forEach(p=>m[p.id]=p);return m}
+function decorate(root){try{window.SIBVerify&&SIBVerify.decorate(root)}catch(e){}}
+function sexWord(s){return s==='male'?'مريض':'مريضة'}
+function patientLine(c){if(c.patient_age==null)return'';
+ return (c.patient_sex==='male'?'مريض يبلغ':'مريضة تبلغ')+' من العمر '+c.patient_age+' سنة.'}
+function setCrumbs(parts){const c=h('div',{class:'crumbs'},h('a',{href:'index.html',text:'الرئيسية'}));
+ parts.forEach(p=>{c.append('›');c.append(p.href?h('a',{href:p.href,text:p.t}):h('span',{text:p.t}))});return c}
+
+/* ---------- lightbox ---------- */
+let zoom=1;const lb=$('#lb'),lbi=$('#lb img');
+function openLb(url){zoom=1;lbi.style.transform='';lbi.src=url;lb.classList.add('on')}
+$('#lbClose').onclick=()=>lb.classList.remove('on');
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+$('#lbIn').onclick=()=>{zoom=Math.min(4,zoom+.5);lbi.style.transform=`scale(${zoom})`};
+$('#lbOut').onclick=()=>{zoom=Math.max(1,zoom-.5);lbi.style.transform=`scale(${zoom})`};
+
+/* ---------- routing ---------- */
+function route(){const q=new URLSearchParams(location.search);
+ if(q.get('case'))return showCase(q.get('case'));
+ if(q.get('new'))return showForm();
+ return showList(q.get('tab')==='saved'?'saved':'all')}
+function go(params){const u=new URL(location.href);u.search='';Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));history.pushState({},'',u);route();scrollTo(0,0)}
+window.addEventListener('popstate',route);
+
+/* ---------- list ---------- */
+const F={q:'',spec:'',type:'',status:'',exam:''};
+async function showList(tab){
+ app.replaceChildren(setCrumbs([{t:'الحالات السريرية'}]));
+ const head=h('div',{class:'toolbar'});
+ const tabs=h('div',{class:'tabs'},
+  h('button',{class:tab==='all'?'on':'',text:'جميع الحالات',onclick:()=>go({})}),
+  h('button',{class:tab==='saved'?'on':'',text:'الحالات المحفوظة',onclick:()=>go({tab:'saved'})}),
+  h('button',{text:'+ نشر حالة',class:'',onclick:()=>go({new:1})}));
+ const search=h('input',{type:'search',placeholder:'ابحث في الحالات…',value:F.q});
+ const mk=(k,label,opts)=>{const s=h('select',{},h('option',{value:'',text:label}),...Object.entries(opts).map(([v,t])=>h('option',{value:v,text:t,selected:F[k]===v})));s.onchange=()=>{F[k]=s.value;load()};return s};
+ const spec=mk('spec','كل التخصصات',Object.fromEntries(SPECIALTIES.map(s=>[s,s])));
+ const type=mk('type','نوع الحالة',CASE_TYPES);
+ const status=mk('status','الحالة',{open:'مفتوحة للنقاش',closed:'مغلقة'});
+ const exam=mk('exam','نوع الفحص',EXAMS);
+ let tmr;search.oninput=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{F.q=search.value.trim();load()},300)};
+ head.append(search,spec,type,exam,status);
+ const list=h('div');app.append(tabs,head,list);
+ async function load(){
+  list.replaceChildren(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+  let ids=null;
+  if(tab==='saved'){const{data}=await sb.from('clinical_case_saves').select('case_id').eq('user_id',ME.id);ids=(data||[]).map(r=>r.case_id)}
+  if(F.exam){const{data}=await sb.from('clinical_case_images').select('case_id').eq('exam_type',F.exam);const e=(data||[]).map(r=>r.case_id);ids=ids?ids.filter(i=>e.includes(i)):e}
+  if(ids&&!ids.length){list.replaceChildren(h('div',{class:'empty',text:'لا توجد حالات.'}));return}
+  let qy=sb.from('clinical_cases').select('*').order('created_at',{ascending:false}).limit(60);
+  if(ids)qy=qy.in('id',ids);if(F.spec)qy=qy.eq('specialty',F.spec);if(F.type)qy=qy.eq('case_type',F.type);if(F.status)qy=qy.eq('status',F.status);
+  if(F.q){const t=F.q.replace(/[%,()]/g,' ');qy=qy.or(`title.ilike.%${t}%,summary.ilike.%${t}%,details.ilike.%${t}%`)}
+  const{data:cases,error}=await qy;
+  if(error){list.replaceChildren(h('div',{class:'empty',text:'تعذر تحميل الحالات: '+error.message}));return}
+  if(!cases.length){list.replaceChildren(h('div',{class:'empty',text:tab==='saved'?'ما حفظتي حتى حالة بعد.':'لا توجد حالات بهاد المعايير.'}));return}
+  const cids=cases.map(c=>c.id);
+  const[{data:imgs},{data:cms}]=await Promise.all([
+   sb.from('clinical_case_images').select('case_id,storage_path').in('case_id',cids),
+   sb.from('clinical_case_comments').select('case_id,author_id').in('case_id',cids)]);
+  list.replaceChildren();
+  for(const c of cases){
+   const im=(imgs||[]).find(i=>i.case_id===c.id);const mine=(cms||[]).filter(m=>m.case_id===c.id);
+   const th=h('div',{class:'thumb',text:im?'':'🩻'});
+   if(im)signed(im.storage_path).then(u=>{if(u)th.replaceChildren(h('img',{src:u,alt:''}))});
+   const card=h('div',{class:'card case-item',onclick:()=>go({case:c.id})},th,h('div',{},
+    h('div',{class:'meta'},h('span',{class:'pill',text:c.specialty}),h('span',{class:'pill '+c.status,text:c.status==='open'?'مفتوحة للنقاش':'مغلقة'}),c.case_type!=='diagnostic'?h('span',{text:CASE_TYPES[c.case_type]}):null),
+    h('h3',{text:c.title}),h('p',{text:c.summary}),
+    h('div',{class:'meta'},h('span',{text:'💬 '+mine.length+' تعليقاً'}),h('span',{text:'👥 '+new Set(mine.map(m=>m.author_id)).size+' مشاركون'}),h('span',{text:'📅 '+dateAr(c.created_at)}),saved.has(c.id)?h('span',{text:'★ محفوظة'}):null)));
+   list.append(card)}
+ }
+ load();
+}
+
+/* ---------- case detail ---------- */
+async function showCase(id){
+ app.replaceChildren(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+ const{data:c,error}=await sb.from('clinical_cases').select('*').eq('id',id).maybeSingle();
+ if(error||!c){app.replaceChildren(h('div',{class:'empty',text:'الحالة غير موجودة أو ما عندكش صلاحية الوصول إليها.'}));return}
+ await sb.from('clinical_access_log').insert({user_id:ME.id,case_id:id,action:'view'});
+ const[{data:imgs},{data:refs},{data:cms},{data:likes}]=await Promise.all([
+  sb.from('clinical_case_images').select('*').eq('case_id',id).order('created_at'),
+  sb.from('clinical_case_refs').select('*').eq('case_id',id).order('created_at'),
+  sb.from('clinical_case_comments').select('*').eq('case_id',id).order('created_at'),
+  sb.from('clinical_comment_likes').select('comment_id,user_id')]);
+ const pm=await profiles([c.author_id,...(cms||[]).map(m=>m.author_id)]);
+ const own=c.author_id===ME.id;
+ const root=h('div');
+ const sv=h('button',{class:'btn soft',text:saved.has(id)?'★ محفوظة':'☆ حفظ',onclick:async()=>{
+  if(saved.has(id)){await sb.from('clinical_case_saves').delete().eq('case_id',id).eq('user_id',ME.id);saved.delete(id)}
+  else{await sb.from('clinical_case_saves').insert({case_id:id,user_id:ME.id});saved.add(id)}
+  sv.textContent=saved.has(id)?'★ محفوظة':'☆ حفظ'}});
+ const share=h('button',{class:'btn',text:'🔗 نسخ الرابط',onclick:()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('تم نسخ الرابط. غير أعضاء SIB المسموح لهم يقدرو يفتحوه.')}});
+ const actions=h('div',{class:'toolbar'},h('button',{class:'btn soft',text:'→ العودة إلى الحالات',onclick:()=>go({})}),sv,share,
+  h('button',{class:'btn',text:'⚑ تبليغ',onclick:()=>report({case_id:id})}),
+  own?h('button',{class:'btn',text:c.status==='open'?'إغلاق النقاش':'إعادة فتح النقاش',onclick:async()=>{const s=c.status==='open'?'closed':'open';const{error}=await sb.from('clinical_cases').update({status:s,updated_at:new Date().toISOString()}).eq('id',id);if(error)return toast(error.message,true);showCase(id)}}):null,
+  own?h('button',{class:'btn',text:'🗑 حذف الحالة',onclick:async()=>{if(!confirm('حذف الحالة نهائياً مع الصور والنقاش؟'))return;
+   const paths=(imgs||[]).map(i=>i.storage_path);if(paths.length)await sb.storage.from('clinical-case-files').remove(paths);
+   const{error}=await sb.from('clinical_cases').delete().eq('id',id);if(error)return toast(error.message,true);toast('تم الحذف');go({})}}):null);
+ const gal=h('div',{class:'imgs'});
+ for(const im of imgs||[]){const box=h('div',{class:'im',text:'…'});
+  signed(im.storage_path).then(u=>{if(!u){box.textContent='⚠';return}
+   if(im.storage_path.toLowerCase().endsWith('.pdf')){box.replaceChildren(h('a',{href:u,target:'_blank',rel:'noopener',text:'📄 فتح PDF',style:'color:#9fd'}));return}
+   box.replaceChildren(h('img',{src:u,alt:im.caption||EXAMS[im.exam_type]}));box.onclick=()=>{openLb(u);sb.from('clinical_access_log').insert({user_id:ME.id,case_id:id,action:'open_image'})}});
+  gal.append(h('figure',{},box,h('figcaption',{text:EXAMS[im.exam_type]+(im.caption?' — '+im.caption:'')})))}
+ const detail=h('div',{class:'box'},h('h3',{text:'📋 تفاصيل الحالة'}),
+  patientLine(c)?h('p',{text:patientLine(c)}):null,
+  h('p',{style:'white-space:pre-wrap;margin:6px 0',text:c.details}),
+  h('p',{},h('span',{class:'q',text:'السؤال المطروح: '}),c.question),
+  c.requested_specialties&&c.requested_specialties.length?h('p',{class:'hint',text:'التخصصات المطلوبة للمشاركة: '+c.requested_specialties.join('، ')}):null);
+ const refBox=h('div',{class:'box refs'},h('h3',{text:'📚 المراجع العلمية'}));
+ const rl=h('div');
+ (refs||[]).forEach(r=>rl.append(h('a',{href:r.url,target:'_blank',rel:'noopener noreferrer',text:r.title+' ↗'})));
+ const q=encodeURIComponent(c.title);
+ rl.append(h('div',{class:'hint',style:'margin-top:8px'},'بحث سريع: ',
+  h('a',{href:'https://pubmed.ncbi.nlm.nih.gov/?term='+q,target:'_blank',rel:'noopener noreferrer',text:'PubMed ↗'}),
+  h('a',{href:'https://europepmc.org/search?query='+q,target:'_blank',rel:'noopener noreferrer',text:'Europe PMC ↗'}),
+  h('a',{href:'https://www.ncbi.nlm.nih.gov/search/all/?term='+q,target:'_blank',rel:'noopener noreferrer',text:'NCBI ↗'})));
+ refBox.append(rl);
+ if(CAN){const add=h('button',{class:'btn soft',style:'margin-top:8px',text:'+ إضافة مرجع',onclick:async()=>{
+   const title=prompt('عنوان المرجع');if(!title)return;const url=prompt('الرابط (https://…)');if(!url||!/^https:\/\//i.test(url))return toast('الرابط خاصو يبدا بـ https://',true);
+   const source=/pubmed/i.test(url)?'pubmed':/europepmc/i.test(url)?'europepmc':/ncbi/i.test(url)?'ncbi':'other';
+   const{error}=await sb.from('clinical_case_refs').insert({case_id:id,added_by:ME.id,title:title.slice(0,200),url,source});if(error)return toast(error.message,true);showCase(id)}});refBox.append(add)}
+ const authorP=pm[c.author_id];
+ const hero=h('div',{class:'card'},h('div',{class:'hero'},
+   h('div',{},h('span',{class:'pill',text:c.specialty}),' ',c.case_type!=='diagnostic'?h('span',{class:'pill',text:CASE_TYPES[c.case_type]}):null,
+    h('h1',{text:c.title}),h('p',{class:'sum',text:c.summary}),
+    h('div',{class:'meta'},h('span',{class:'pill '+c.status,text:c.status==='open'?'✓ حالة مفتوحة للنقاش':'نقاش مغلق'}),
+     h('span',{text:'💬 '+(cms||[]).length+' تعليقاً'}),h('span',{text:'👥 '+new Set((cms||[]).map(m=>m.author_id)).size+' متخصصين يشاركون'}),h('span',{text:'📅 '+dateAr(c.created_at)}),
+     h('span',{},'نشرها: ',h('b',{text:who(authorP)}),' ',h('span',{'data-sib-verify':c.author_id})))),
+   gal),detail,refBox);
+ /* discussion */
+ const disc=h('div',{class:'card sec'},h('h2',{text:'💬 النقاشات والمساهمات'}));
+ const lc={};(likes||[]).forEach(l=>{(lc[l.comment_id]=lc[l.comment_id]||[]).push(l.user_id)});
+ const top=(cms||[]).filter(m=>!m.parent_id);
+ const draw=(m,reply)=>{const p=pm[m.author_id];const lk=lc[m.comment_id||m.id]||[];const liked=lk.includes(ME.id);
+  const lbtn=h('button',{class:liked?'on':'',text:'👍 '+lk.length,onclick:async()=>{
+   if(liked)await sb.from('clinical_comment_likes').delete().eq('comment_id',m.id).eq('user_id',ME.id);
+   else await sb.from('clinical_comment_likes').insert({comment_id:m.id,user_id:ME.id});showCase(id)}});
+  const acts=h('div',{class:'acts'},lbtn,CAN&&c.status==='open'&&!reply?h('button',{text:'↩ رد',onclick:()=>{composer.dataset.parent=m.id;ta.placeholder='رد على '+who(p)+'…';ta.focus();scrollTo({top:composer.offsetTop-100,behavior:'smooth'})}}):null,
+   h('span',{text:ago(m.created_at)}),h('button',{text:'⚑',title:'تبليغ',onclick:()=>report({comment_id:m.id})}),
+   m.author_id===ME.id?h('button',{text:'🗑',title:'حذف',onclick:async()=>{if(!confirm('حذف هاد المساهمة؟'))return;const{error}=await sb.from('clinical_case_comments').delete().eq('id',m.id);if(error)return toast(error.message,true);showCase(id)}}):null);
+  return h('div',{class:'cm'+(reply?' reply':'')},avatar(p),h('div',{},h('div',{class:'who'},h('b',{text:'د. '+who(p).replace(/^د\.?\s*/,'')}),p&&p.specialty?h('span',{class:'pill',text:p.specialty}):null,h('span',{'data-sib-verify':m.author_id})),h('div',{class:'body',text:m.body}),acts))};
+ if(!top.length)disc.append(h('div',{class:'empty',text:'كن أول من يشارك رأيه العلمي.'}));
+ top.forEach(m=>{disc.append(draw(m,false));(cms||[]).filter(r=>r.parent_id===m.id).forEach(r=>disc.append(draw(r,true)))});
+ const ta=h('textarea',{placeholder:'أضف تعليقك أو سؤالك علمياً…',maxlength:'4000'});
+ const composer=h('div',{class:'composer'},ta,h('div',{class:'row'},h('span',{class:'hint',text:'مساهمة علمية للنقاش فقط، ماشي تشخيصاً نهائياً ولا وصفة علاج.'}),
+  h('button',{class:'btn primary',text:'إرسال ➤',onclick:async function(){const body=ta.value.trim();if(!body)return;this.disabled=true;
+   const{error}=await sb.from('clinical_case_comments').insert({case_id:id,author_id:ME.id,body,parent_id:composer.dataset.parent||null});
+   if(error){this.disabled=false;return toast(error.message,true)}showCase(id)}})));
+ if(c.status!=='open')disc.append(h('div',{class:'hint',text:'تم إغلاق النقاش في هاد الحالة.'}));
+ else if(CAN)disc.append(composer);
+ else disc.append(h('div',{class:'warn',text:'المشاركة فالنقاش مخصصة للمهنيين الموثقين. وثّق حسابك من الموقع الرئيسي باش تقدر تعلق وتنشر حالات. الطلبة يقدرو يتعلمو من النقاشات.'}));
+ root.append(setCrumbs([{t:'الحالات السريرية',href:'clinical-cases.html'},{t:c.title}]),actions,hero,disc,h('div',{class:'disc',text:'هاد القسم مخصص للتعاون العلمي والتعليم، وليس لإصدار تشخيص نهائي أو وصف علاج لمريض عبر الإنترنت.'}));
+ app.replaceChildren(root);decorate(root);
+}
+async function report(target){const reason=prompt('سبب التبليغ (مثلاً: ظهور معلومات تعريفية، محتوى غير ملائم)');if(!reason||reason.trim().length<3)return;
+ const{error}=await sb.from('clinical_case_reports').insert({reporter_id:ME.id,reason:reason.trim().slice(0,1000),...target});
+ toast(error?error.message:'شكراً، توصلنا بالتبليغ وغادي نراجعوه.',!!error)}
+
+/* ---------- publish form (3 steps) ---------- */
+const MAXF=15*1024*1024;
+async function scrub(file){ // re-encode via canvas: removes EXIF/embedded metadata from images
+ if(!file.type.startsWith('image/'))return file;
+ try{const bmp=await createImageBitmap(file);const cv=document.createElement('canvas');
+  const sc=Math.min(1,3000/Math.max(bmp.width,bmp.height));cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));return blob?new File([blob],'img.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
+function showForm(){
+ if(!CAN){app.replaceChildren(setCrumbs([{t:'الحالات السريرية',href:'clinical-cases.html'},{t:'نشر حالة'}]),h('div',{class:'card'},h('h2',{text:'نشر الحالات مخصص للمهنيين الموثقين'}),h('p',{text:'وثّق حسابك أولاً من الموقع الرئيسي (طبيب، أستاذ، باحث…). الشارة كتعطى بعد مراجعة الأدمين لوثائقك.'}),h('a',{class:'btn primary',href:'index.html',text:'الذهاب لتوثيق الحساب'})));return}
+ const S={step:1,title:'',specialty:SPECIALTIES[0],case_type:'diagnostic',summary:'',patient_age:'',patient_sex:'female',details:'',question:'',req:[],files:[],refs:[],ok1:false,ok2:false};
+ const box=h('div');app.replaceChildren(setCrumbs([{t:'الحالات السريرية',href:'clinical-cases.html'},{t:'نشر حالة'}]),box);
+ function draw(){
+  box.replaceChildren();
+  const f=h('div',{class:'card form'},h('div',{class:'steps'},...[1,2,3].map(i=>h('span',{class:S.step>=i?'on':''}))));
+  const bind=(el,k)=>{el.oninput=()=>{S[k]=el.value};return el};
+  if(S.step===1){
+   f.append(h('h2',{text:'1. معلومات الحالة'}),
+    h('label',{text:'عنوان الحالة'}),bind(h('input',{value:S.title,maxlength:'160',placeholder:'مثال: كيس في تامور القلب'}),'title'),
+    h('div',{class:'grid2'},h('div',{},h('label',{text:'التخصص الرئيسي'}),(()=>{const s=h('select',{},...SPECIALTIES.map(x=>h('option',{value:x,text:x,selected:x===S.specialty})));s.onchange=()=>S.specialty=s.value;return s})()),
+     h('div',{},h('label',{text:'نوع الحالة'}),(()=>{const s=h('select',{},...Object.entries(CASE_TYPES).map(([v,t])=>h('option',{value:v,text:t,selected:v===S.case_type})));s.onchange=()=>S.case_type=s.value;return s})())),
+    h('div',{class:'grid2'},h('div',{},h('label',{text:'سن المريض (رقم فقط)'}),bind(h('input',{type:'number',min:'0',max:'120',value:S.patient_age}),'patient_age')),
+     h('div',{},h('label',{text:'الجنس'}),(()=>{const s=h('select',{},h('option',{value:'female',text:'أنثى',selected:S.patient_sex==='female'}),h('option',{value:'male',text:'ذكر',selected:S.patient_sex==='male'}));s.onchange=()=>S.patient_sex=s.value;return s})())),
+    h('label',{text:'ملخص قصير (يظهر فلائحة الحالات)'}),bind(h('textarea',{maxlength:'500',style:'min-height:70px'},S.summary),'summary'),
+    h('label',{text:'وصف الحالة السريري (الأعراض، العلامات، الفحوصات والنتائج)'}),bind(h('textarea',{maxlength:'6000',style:'min-height:160px'},S.details),'details'),
+    h('label',{text:'السؤال العلمي المطروح'}),bind(h('textarea',{maxlength:'1000',style:'min-height:70px'},S.question),'question'),
+    h('label',{text:'التخصصات اللي باغي تستشير معها'}),
+    h('div',{class:'chips'},...SPECIALTIES.slice(0,-1).map(sp=>{const i=h('input',{type:'checkbox',checked:S.req.includes(sp)});i.onchange=()=>{S.req=i.checked?[...S.req,sp]:S.req.filter(x=>x!==sp)};return h('label',{},i,sp)})));
+  }
+  if(S.step===2){
+   f.append(h('h2',{text:'2. الصور والمراجع'}),
+    h('div',{class:'warn',text:'ممنوع تنشر اسم المريض أو تاريخ ازدياده أو رقم ملفه. كنمسحو بيانات EXIF من الصور تلقائياً، ولكن خاصك تتأكد بعينك بلي ما كاين حتى اسم مكتوب فوق الصورة أو داخل ملفات PDF.'}),
+    h('label',{text:'صور الأشعة والفحوصات (JPG, PNG, WebP أو PDF — 15MB كحد أقصى للملف)'}));
+   const inp=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,application/pdf',multiple:true});
+   inp.onchange=()=>{for(const file of inp.files){if(file.size>MAXF){toast(file.name+' كبير بزاف',true);continue}S.files.push({file,exam:'other',caption:''})}draw()};
+   const prev=h('div',{class:'files-prev'});
+   S.files.forEach((x,i)=>{const th=x.file.type.startsWith('image/')?h('img',{src:URL.createObjectURL(x.file),alt:''}):h('div',{class:'im',style:'height:80px;display:grid;place-items:center',text:'📄 PDF'});
+    const s=h('select',{},...Object.entries(EXAMS).map(([v,t])=>h('option',{value:v,text:t,selected:x.exam===v})));s.onchange=()=>x.exam=s.value;
+    prev.append(h('div',{class:'fp'},th,s,h('button',{class:'btn',style:'padding:3px 8px;margin-top:3px',text:'حذف',onclick:()=>{S.files.splice(i,1);draw()}})))});
+   f.append(inp,prev,h('label',{text:'المراجع العلمية (اختياري)'}));
+   S.refs.forEach((r,i)=>f.append(h('div',{class:'hint',text:r.title+' — '+r.url},' ',h('a',{href:'#',text:'حذف',onclick:e=>{e.preventDefault();S.refs.splice(i,1);draw()}}))));
+   const rt=h('input',{placeholder:'عنوان المرجع'}),ru=h('input',{placeholder:'https://pubmed.ncbi.nlm.nih.gov/…'});
+   f.append(h('div',{class:'grid2'},rt,ru),h('button',{class:'btn soft',style:'margin-top:8px',text:'+ إضافة المرجع',onclick:()=>{if(!rt.value.trim()||!/^https:\/\//i.test(ru.value.trim()))return toast('دخل عنوان ورابط https صحيح',true);S.refs.push({title:rt.value.trim(),url:ru.value.trim()});draw()}}));
+  }
+  if(S.step===3){
+   const c1=h('input',{type:'checkbox',checked:S.ok1}),c2=h('input',{type:'checkbox',checked:S.ok2});c1.onchange=()=>S.ok1=c1.checked;c2.onchange=()=>S.ok2=c2.checked;
+   f.append(h('h2',{text:'3. المراجعة والنشر'}),h('p',{},h('b',{text:S.title}),h('br'),S.summary),
+    h('p',{class:'hint',text:`${S.specialty} • ${CASE_TYPES[S.case_type]} • ${S.files.length} ملف • ${S.refs.length} مرجع`}),
+    h('div',{class:'chips',style:'flex-direction:column;align-items:flex-start'},
+     h('label',{},c1,'أؤكد أن الحالة مجهولة الهوية: بلا اسم، تاريخ ازدياد، رقم ملف، أو أي معلومة تعرف بالمريض، لا في النص ولا في الصور.'),
+     h('label',{},c2,'عندي الحق فمشاركة هاد المعطيات لغرض التعاون العلمي والتعليم، وكنفهم بلي القسم ماشي لإصدار تشخيص أو وصف علاج.')));
+  }
+  const nav=h('div',{class:'toolbar',style:'margin-top:18px'},
+   S.step>1?h('button',{class:'btn',text:'السابق',onclick:()=>{S.step--;draw()}}):h('button',{class:'btn',text:'إلغاء',onclick:()=>go({})}),
+   h('button',{class:'btn primary',text:S.step<3?'التالي':'نشر الحالة',onclick:async function(){
+    if(S.step===1){if(S.title.trim().length<5||S.summary.trim().length<10||S.details.trim().length<10||S.question.trim().length<5)return toast('عمّر العنوان والملخص والوصف والسؤال العلمي',true);
+     if(S.patient_age===''||+S.patient_age<0||+S.patient_age>120)return toast('دخل سن المريض (0 إلى 120)',true);S.step=2;return draw()}
+    if(S.step===2){S.step=3;return draw()}
+    if(!S.ok1||!S.ok2)return toast('خاصك تأكد الشرطين قبل النشر',true);
+    this.disabled=true;this.textContent='جارٍ النشر…';
+    const{data:cs,error}=await sb.from('clinical_cases').insert({author_id:ME.id,title:S.title.trim(),specialty:S.specialty,case_type:S.case_type,summary:S.summary.trim(),details:S.details.trim(),patient_age:+S.patient_age,patient_sex:S.patient_sex,question:S.question.trim(),requested_specialties:S.req,deidentified_confirmed:true}).select('id').single();
+    if(error){this.disabled=false;this.textContent='نشر الحالة';return toast('تعذر النشر: '+error.message,true)}
+    let failed=0;
+    for(const x of S.files){const clean=await scrub(x.file);const ext=clean.type==='application/pdf'?'pdf':clean.type==='image/png'?'png':clean.type==='image/webp'?'webp':'jpg';
+     const path=`${ME.id}/${cs.id}/${crypto.randomUUID()}.${ext}`;
+     const up=await sb.storage.from('clinical-case-files').upload(path,clean,{contentType:clean.type,upsert:false});
+     if(up.error){failed++;continue}
+     const{error:e2}=await sb.from('clinical_case_images').insert({case_id:cs.id,uploader_id:ME.id,storage_path:path,exam_type:x.exam,caption:x.caption||null});
+     if(e2){failed++;await sb.storage.from('clinical-case-files').remove([path])}}
+    for(const r of S.refs){const source=/pubmed/i.test(r.url)?'pubmed':/europepmc/i.test(r.url)?'europepmc':/ncbi/i.test(r.url)?'ncbi':'other';
+     await sb.from('clinical_case_refs').insert({case_id:cs.id,added_by:ME.id,title:r.title.slice(0,200),url:r.url,source})}
+    toast(failed?`تم النشر، ولكن ${failed} ملف ما تباتش.`:'تم نشر الحالة',!!failed);go({case:cs.id})}}));
+  f.append(nav);box.append(f)}
+ draw();
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){app.replaceChildren(h('div',{class:'card'},h('h2',{text:'خاصك تسجل الدخول'}),h('p',{text:'الحالات السريرية مفتوحة غير لأعضاء SIB المسجلين.'}),h('a',{class:'btn primary',href:'index.html',text:'تسجيل الدخول'})));return}
+ ME=session.user;
+ try{window.SIBVerify&&SIBVerify.init(sb,{lang:'ar'})}catch(e){}
+ const[{data:lv},{data:sv}]=await Promise.all([
+  sb.from('verification_levels').select('level,expires_at').eq('user_id',ME.id).maybeSingle(),
+  sb.from('clinical_case_saves').select('case_id').eq('user_id',ME.id)]);
+ CAN=!!lv&&['doctor','resident','professor','researcher','pharmacist','dentist','nurse','biologist'].includes(lv.level)&&(!lv.expires_at||new Date(lv.expires_at)>new Date());
+ (sv||[]).forEach(r=>saved.add(r.case_id));
+ route();
+})();
+})();
+</script>
+</body>
+</html>
