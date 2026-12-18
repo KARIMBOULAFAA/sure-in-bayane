@@ -210,3 +210,76 @@ drop policy if exists "ccf delete" on storage.objects;
 create policy "ccf delete" on storage.objects for delete to authenticated
   using (bucket_id = 'clinical-case-files'
     and ((storage.foldername(name))[1] = (select auth.uid())::text or public.sib_is_admin()));
+
+-- ===== Part 2: notifications, featured case of the month, admin moderation =====
+alter table public.clinical_cases add column if not exists featured boolean not null default false;
+
+-- Only admins may change "featured".
+create or replace function public.clinical_guard_featured()
+returns trigger language plpgsql security invoker set search_path = '' as $$
+begin
+  if new.featured is distinct from old.featured and not public.sib_is_admin() then
+    raise exception 'only admins can feature a case';
+  end if;
+  return new;
+end $$;
+drop trigger if exists clinical_guard_featured_trg on public.clinical_cases;
+create trigger clinical_guard_featured_trg before update on public.clinical_cases
+  for each row execute function public.clinical_guard_featured();
+
+create table if not exists public.clinical_notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  case_id uuid not null references public.clinical_cases(id) on delete cascade,
+  comment_id uuid references public.clinical_case_comments(id) on delete cascade,
+  actor_id uuid references auth.users(id) on delete set null,
+  kind text not null check (kind in ('comment','reply','saved')),
+  created_at timestamptz not null default now(),
+  read_at timestamptz
+);
+create index if not exists clinical_notif_user_idx on public.clinical_notifications (user_id, created_at desc);
+create index if not exists clinical_notif_case_idx on public.clinical_notifications (case_id);
+alter table public.clinical_notifications enable row level security;
+revoke all on public.clinical_notifications from anon, public;
+grant select on public.clinical_notifications to authenticated;
+grant update (read_at) on public.clinical_notifications to authenticated;
+drop policy if exists "cn read own" on public.clinical_notifications;
+create policy "cn read own" on public.clinical_notifications for select to authenticated using (user_id = (select auth.uid()));
+drop policy if exists "cn update own" on public.clinical_notifications;
+create policy "cn update own" on public.clinical_notifications for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- One notification per person per comment: case owner, replied-to author, and members who saved the case.
+create or replace function public.clinical_notify_comment()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare c_author uuid; p_author uuid;
+begin
+  select author_id into c_author from public.clinical_cases where id = new.case_id;
+  if new.parent_id is not null then
+    select author_id into p_author from public.clinical_case_comments where id = new.parent_id;
+  end if;
+  insert into public.clinical_notifications (user_id, case_id, comment_id, actor_id, kind)
+  select distinct on (t.u) t.u, new.case_id, new.id, new.author_id, t.k
+  from (
+    select c_author as u, 'comment'::text as k
+    union all select p_author, 'reply'::text
+    union all select s.user_id, 'saved'::text from public.clinical_case_saves s where s.case_id = new.case_id
+  ) t
+  where t.u is not null and t.u <> new.author_id
+  order by t.u, case t.k when 'reply' then 0 when 'comment' then 1 else 2 end;
+  return new;
+end $$;
+revoke all on function public.clinical_notify_comment() from public, anon, authenticated;
+drop trigger if exists clinical_notify_comment_trg on public.clinical_case_comments;
+create trigger clinical_notify_comment_trg after insert on public.clinical_case_comments
+  for each row execute function public.clinical_notify_comment();
+
+-- Admin moderation of reports
+grant delete on public.clinical_case_reports to authenticated;
+drop policy if exists "ccrep admin delete" on public.clinical_case_reports;
+create policy "ccrep admin delete" on public.clinical_case_reports for delete to authenticated using (public.sib_is_admin());
+
+-- Realtime for the notification bell (ignore if already added)
+do $$ begin
+  alter publication supabase_realtime add table public.clinical_notifications;
+exception when duplicate_object then null; when undefined_object then null; end $$;
