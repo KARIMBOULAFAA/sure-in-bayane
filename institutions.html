@@ -111,12 +111,14 @@ html[data-theme=dark] .banner.bad{background:#3d1f1f;color:#f2a9a9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="./sib-verification.js"></script>
+<script src="./sib-sidebar.js"></script>
 <script>
 (function(){
 'use strict';
 const SUPABASE_URL=window.BAYANE_SUPABASE_URL||'https://dysugrfetryiygkrrxcy.supabase.co';
 const SUPABASE_KEY=window.BAYANE_SUPABASE_ANON_KEY||'sb_publishable_1sFkhrREpdZjNiulfGFYSw_btI_QJCN';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+try{window.SIBSidebar&&SIBSidebar.init({sb,active:'institutions'})}catch(e){}
 function applyTheme(){let t='auto';try{t=localStorage.getItem('sib_theme')||'auto'}catch(e){}
  const hr=new Date().getHours();const dk=t==='dark'||(t==='auto'&&(hr>=19||hr<7));
  document.documentElement.setAttribute('data-theme',dk?'dark':'light')}
@@ -207,12 +209,14 @@ async function showList(tab){
  app.replaceChildren(crumbs([{t:'المؤسسات'}]));
  const tabs=h('div',{class:'tabs'},
   h('button',{class:tab==='all'?'on':'',text:'دليل المؤسسات',onclick:()=>go({})}),
+  h('button',{class:tab==='events'?'on':'',text:'المؤتمرات والأنشطة',onclick:()=>go({tab:'events'})}),
   ME?h('button',{class:tab==='mine'?'on':'',text:'مؤسساتي',onclick:()=>go({tab:'mine'})}):null,
   ME?h('button',{class:tab==='apps'?'on':'',text:'طلباتي',onclick:()=>go({tab:'apps'})}):null,
   IS_ADMIN?h('button',{class:tab==='review'?'on':'',text:'مراجعة الطلبات',onclick:()=>go({tab:'review'})}):null,
   h('button',{class:'btn soft',style:'margin-inline-start:auto',text:'+ فتح صفحة مؤسسة',onclick:()=>ME?go({new:1}):needLogin()}));
  app.append(tabs);
  const box=h('div');app.append(box);
+ if(tab==='events')return listEvents(box);
  if(tab==='mine')return listMine(box);
  if(tab==='apps')return listMyApps(box);
  if(tab==='review')return listReview(box);
@@ -238,6 +242,16 @@ async function showList(tab){
 function instCard(i,extra){return h('div',{class:'card icard',onclick:()=>go({id:i.id})},logoBox(i),h('div',{style:'min-width:0'},
   h('h3',{text:i.name}),h('div',{class:'meta'},pill(TYPES[i.type].ar),i.city?h('span',{text:'📍 '+i.city}):null,extra||null),
   i.tagline?h('p',{text:i.tagline}):null))}
+
+async function listEvents(box){
+ box.append(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+ const today=new Date().toISOString().slice(0,10);
+ const{data,error}=await sb.from('institution_posts').select('*').eq('kind','event').eq('status','open').or('starts_at.is.null,starts_at.gte.'+today).order('starts_at',{ascending:true,nullsFirst:false}).limit(40);
+ if(error)return box.replaceChildren(h('div',{class:'empty',text:error.message}));
+ if(!data.length)return box.replaceChildren(h('div',{class:'empty',text:'لا توجد مؤتمرات أو أنشطة قادمة حالياً.'}));
+ const ids=[...new Set(data.map(p=>p.institution_id))];const{data:ins}=await sb.from('institutions').select('id,name').in('id',ids);const nm={};(ins||[]).forEach(i=>nm[i.id]=i.name);
+ box.replaceChildren(...data.map(p=>h('div',{class:'card post'},h('div',{class:'meta'},pill('مؤتمر / نشاط'),p.starts_at?h('span',{text:'📅 '+dateAr(p.starts_at)}):null,p.location?h('span',{text:'📍 '+p.location}):null,h('a',{href:'?id='+p.institution_id+'&tab=news',text:nm[p.institution_id]||'مؤسسة',onclick:e=>{e.preventDefault();go({id:p.institution_id,tab:'news'})}})),
+  h('h3',{text:p.title}),p.body?h('div',{class:'body',text:p.body.length>240?p.body.slice(0,240)+'…':p.body}):null)))}
 
 async function listMine(box){
  box.append(h('div',{class:'empty',text:'جارٍ التحميل…'}));

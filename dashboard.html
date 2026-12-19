@@ -111,12 +111,14 @@ html[data-theme=dark] .banner.bad{background:#3d1f1f;color:#f2a9a9}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="./sib-verification.js"></script>
+<script src="./sib-sidebar.js"></script>
 <script>
 (function(){
 'use strict';
 const SUPABASE_URL=window.BAYANE_SUPABASE_URL||'https://dysugrfetryiygkrrxcy.supabase.co';
 const SUPABASE_KEY=window.BAYANE_SUPABASE_ANON_KEY||'sb_publishable_1sFkhrREpdZjNiulfGFYSw_btI_QJCN';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+try{window.SIBSidebar&&SIBSidebar.init({sb,active:'dashboard'})}catch(e){}
 function applyTheme(){let t='auto';try{t=localStorage.getItem('sib_theme')||'auto'}catch(e){}
  const hr=new Date().getHours();const dk=t==='dark'||(t==='auto'&&(hr>=19||hr<7));
  document.documentElement.setAttribute('data-theme',dk?'dark':'light')}

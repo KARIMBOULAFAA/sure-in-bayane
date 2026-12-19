@@ -959,6 +959,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
 <script src="./sib-verification.js"></script>
 <script src="./sib-subscription.js"></script>
 <script src="./sib-settings.js"></script>
+<script src="./sib-sidebar.js"></script>
 <script>
   const sb = supabase.createClient(
     "https://dysugrfetryiygkrrxcy.supabase.co",
@@ -966,6 +967,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
   );
   if (window.SIBVerify) SIBVerify.init(sb, { lang: 'en', makeAvatar: (u, n, s) => avatar(u, n, s), onOpenAuthor: (id) => openAuthor(id) });
   if (window.SIBProf) SIBProf.attach(document.getElementById('p-spec'), { lang: (document.documentElement.lang || 'en').slice(0, 2) });
+  if (window.SIBSidebar) SIBSidebar.init({ go: (v) => go(v), user: () => !!user, isAdmin: () => isAdmin, active: () => { const e = document.querySelector(".view.on"); return e ? e.id.replace("v-", "") : "home"; } });
   if (window.SIBSettings) SIBSettings.init(sb, { openProfile: () => go("profile"), openInbox: () => go("inbox"), openAbout: () => go("about"), getMe: () => me, isAdmin: () => isAdmin, openCerts: () => go("certificates"), openAdmin: () => go("admin"), openCertAdmin: () => go("cert-admin"), afterSignOut: () => show("home") });
   if (window.SIBSub) SIBSub.init(sb, { lang: (document.documentElement.lang || 'ar').slice(0, 2) });
   const $ = (id) => document.getElementById(id);
@@ -2114,6 +2116,7 @@ await refresh()}
   /* ---------- menu ---------- */
   $("btnMenu").onclick = (e) => {
     e.stopPropagation();
+    if (window.SIBSidebar) { closeMenu(); SIBSidebar.open(); return; }
     const m = $("menu"), on = !m.classList.contains("on");
     m.classList.toggle("on", on);
     $("btnMenu").setAttribute("aria-expanded", String(on));
@@ -2533,7 +2536,7 @@ await refresh()}
     setTimeout(() => loadMe().then(renderNav), 0);
     if (ev === "PASSWORD_RECOVERY") { recovering = true; show("reset"); }
   });
-  sb.auth.getSession().then(async ({ data }) => { user = data.session ? data.session.user : null; await loadMe(); renderNav(); if (!recovering) show(user && me && incomplete(me) ? "info" : user && location.hash === "#inbox" ? "inbox" : "home"); });
+  sb.auth.getSession().then(async ({ data }) => { user = data.session ? data.session.user : null; await loadMe(); renderNav(); if (!recovering) { show(user && me && incomplete(me) ? "info" : user && location.hash === "#inbox" ? "inbox" : "home"); const hv = (location.hash.match(/^#v=([\w-]+)$/) || [])[1]; if (hv) { history.replaceState(null, "", location.pathname + location.search); if (hv === "settings") { if (window.SIBSettings) SIBSettings.open(); } else if (views.includes(hv) && !(user && me && incomplete(me))) go(hv); } } });
 
 
   /* ---------- SIB Certification ---------- */
