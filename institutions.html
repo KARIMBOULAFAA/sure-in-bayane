@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b46">
+<title>المؤسسات | Sure In Bayane</title>
+<style>
+:root{--teal:#126b70;--navy:#123b46;--soft:#f5f9f8;--mint:#dcefeb;--paper:#fff;--ink:#12313e;--muted:#607783;--line:#d8e5e8;--red:#a33232;--ok:#14663a;--okbg:#d6f3e1;--warnbg:#fff4d6;--warn:#6b4a00;--shadow:0 2px 14px #123b4610}
+html[data-theme=dark]{color-scheme:dark;--paper:#0f1b21;--soft:#172a32;--mint:#1c3a40;--ink:#e3eff2;--muted:#9db5bd;--line:#2b444e;--navy:#bfe3ea;--teal:#1a8a90;--okbg:#17402b;--ok:#8be0ae;--warnbg:#3b3216;--warn:#f0d58a;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+a{color:var(--teal);text-decoration:none}
+html[data-theme=dark] a{color:#7fdad2}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:#123b46;color:#fff;display:flex;align-items:center;gap:14px;padding:0 16px;height:60px}
+header.top .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff}
+header.top .brand small{display:block;font-weight:400;font-size:11px;opacity:.8;line-height:1.2}
+header.top .logo{width:38px;height:38px;border-radius:50%;background:#126b70;border:2px solid #5fd3dc;display:grid;place-items:center;font-size:20px;font-weight:700}
+header.top nav{display:flex;gap:2px;margin-inline-start:12px;overflow-x:auto;scrollbar-width:none}
+header.top nav a{color:#cfe3e7;padding:19px 12px;border-bottom:3px solid transparent;white-space:nowrap;font-size:14px}
+header.top nav a.on{color:#fff;border-bottom-color:#5fd3dc;font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:14px 14px 60px}
+.crumbs{font-size:13px;color:var(--muted);margin:6px 2px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 15px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme=dark] .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.soft{background:var(--mint);border-color:transparent;color:var(--teal)}
+html[data-theme=dark] .btn.soft{color:#7fdad2}
+.btn.danger{color:var(--red);border-color:#e7b7b2}
+.btn.sm{padding:4px 11px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--mint);color:var(--teal);border-radius:99px;padding:2px 11px;font-size:13px;font-weight:600}
+html[data-theme=dark] .pill{color:#7fdad2}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:#fbe0e0;color:var(--red)}
+html[data-theme=dark] .pill.bad{background:#3d1f1f;color:#f2a9a9}
+.pill.gray{background:#eee;color:#555}
+html[data-theme=dark] .pill.gray{background:#2b3a40;color:#b8c8ce}
+.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px;align-items:center}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input,.toolbar select{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 12px;min-height:42px}
+.toolbar input[type=search]{flex:1;min-width:160px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs button{border:1px solid var(--line);background:var(--paper);padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme=dark] .tabs button.on{background:var(--teal);border-color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.icard{cursor:pointer;display:flex;gap:14px;align-items:flex-start;transition:.15s;margin:0}
+.icard:hover{border-color:var(--teal);transform:translateY(-1px)}
+.lg{width:64px;height:64px;border-radius:14px;background:var(--mint);display:grid;place-items:center;font-size:30px;overflow:hidden;flex:0 0 auto;border:1px solid var(--line)}
+.lg img{width:100%;height:100%;object-fit:cover}
+.icard h3{margin:0 0 2px;font-size:17px;color:var(--navy)}
+.icard p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.ihead{padding:0;overflow:hidden}
+.cover{height:170px;background:linear-gradient(120deg,#126b70,#123b46);background-size:cover;background-position:center}
+.ibar{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;padding:0 18px 16px;margin-top:-34px}
+.ibar .lg{width:88px;height:88px;font-size:40px;background:var(--paper);border:3px solid var(--paper);box-shadow:var(--shadow)}
+.ibar .info{flex:1;min-width:200px;padding-top:40px}
+.ibar h1{margin:0;font-size:24px;color:var(--navy)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:0 0 14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--soft)}
+.box h3,.card h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.two{display:grid;grid-template-columns:1fr 300px;gap:14px}
+.post h3{margin:6px 0 4px;color:var(--navy);font-size:17px}
+.post .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.person{display:flex;gap:12px;align-items:center;margin:0}
+.av{width:48px;height:48px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font-weight:700;overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover}
+.form label{display:block;font-weight:600;margin:12px 0 4px}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px}
+.form textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12.5px;color:var(--muted)}
+.banner{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.banner.warn{background:var(--warnbg);color:var(--warn)}
+.banner.bad{background:#fbe0e0;color:var(--red)}
+html[data-theme=dark] .banner.bad{background:#3d1f1f;color:#f2a9a9}
+.banner.ok{background:var(--okbg);color:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+#toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#123b46;color:#fff;padding:10px 18px;border-radius:12px;display:none;z-index:80}
+#toast.err{background:#a33232}
+.modal{position:fixed;inset:0;background:#000a;z-index:70;display:grid;place-items:center;padding:14px;overflow:auto}
+.modal .card{width:min(560px,100%);margin:0;max-height:92vh;overflow:auto}
+.disc{font-size:12.5px;color:var(--muted);text-align:center;margin-top:18px}
+.audit{font-size:13px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.cover{height:120px}.ibar .lg{width:72px;height:72px}.ibar h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="logo">ب</span><span>SIB Certification<small>Research • Collaborate • Learn</small></span></a>
+  <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="research-groups.html">المجتمع العلمي</a>
+    <a href="clinical-cases.html">الحالات السريرية</a>
+    <a href="institutions.html" class="on">المؤسسات</a>
+  </nav>
+</header>
+<main class="wrap" id="app"><div class="empty">جارٍ التحميل…</div></main>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script src="./sib-verification.js"></script>
+<script>
+(function(){
+'use strict';
+const SUPABASE_URL=window.BAYANE_SUPABASE_URL||'https://dysugrfetryiygkrrxcy.supabase.co';
+const SUPABASE_KEY=window.BAYANE_SUPABASE_ANON_KEY||'sb_publishable_1sFkhrREpdZjNiulfGFYSw_btI_QJCN';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function applyTheme(){let t='auto';try{t=localStorage.getItem('sib_theme')||'auto'}catch(e){}
+ const hr=new Date().getHours();const dk=t==='dark'||(t==='auto'&&(hr>=19||hr<7));
+ document.documentElement.setAttribute('data-theme',dk?'dark':'light')}
+applyTheme();setInterval(applyTheme,60000);
+
+/* ---------- config ---------- */
+const TYPES={
+ hospital:{ar:'مستشفى',icon:'🏥',dept:'قسم طبي'},
+ laboratory:{ar:'مختبر',icon:'🔬',dept:'قسم مخبري'},
+ university:{ar:'جامعة / كلية',icon:'🎓',dept:'كلية / مسلك'},
+ research_center:{ar:'مركز بحث علمي',icon:'🧪',dept:'فريق بحث'},
+ imaging_center:{ar:'مركز أشعة وتصوير',icon:'🩻',dept:'قسم'},
+ specialty_center:{ar:'مركز تخصصات طبية',icon:'❤️',dept:'قسم'},
+ pharmacy:{ar:'صيدلية استشفائية',icon:'💊',dept:'مصلحة'},
+ department:{ar:'قسم',icon:'🏷️',dept:'قسم'}
+};
+const ROOT_TYPES=Object.keys(TYPES).filter(k=>k!=='department');
+const KINDS={
+ news:{ar:'خبر',tab:'news'},event:{ar:'مؤتمر / نشاط',tab:'news',apply:'سجّل مشاركتك'},
+ job:{ar:'وظيفة',tab:'offers',apply:'قدّم طلبك'},training:{ar:'تكوين',tab:'offers',apply:'قدّم طلبك'},
+ internship:{ar:'تدريب',tab:'offers',apply:'قدّم طلبك'},admission:{ar:'تسجيل / قبول',tab:'offers',apply:'قدّم طلب التسجيل'},
+ research:{ar:'مشروع بحث',tab:'research',apply:'اطلب الانضمام'},partnership:{ar:'شراكة',tab:'research',apply:'اقترح تعاوناً'}
+};
+const KINDS_BY_TYPE={
+ hospital:['news','event','job','training','internship','research','partnership'],
+ laboratory:['news','event','job','training','internship','research','partnership'],
+ university:['news','event','admission','training','internship','research','partnership','job'],
+ research_center:['news','event','research','training','internship','partnership','job'],
+ imaging_center:['news','event','job','training','internship','partnership'],
+ specialty_center:['news','event','job','training','internship','research','partnership'],
+ pharmacy:['news','event','job','training','internship','research','partnership'],
+ department:['news','event','job','training','internship','research','partnership']
+};
+const ROLES={owner:'مالك',director:'مدير',hr:'موارد بشرية',training:'مسؤول التدريب',research:'مسؤول البحث',member:'عضو'};
+const APP_ST={submitted:['تم الإرسال','warn'],reviewing:['قيد المراجعة','warn'],accepted:['مقبول','ok'],rejected:['مرفوض','bad'],withdrawn:['تم السحب','gray']};
+const INST_ST={pending:['قيد المراجعة','warn'],verified:['موثقة','ok'],rejected:['مرفوضة','bad'],suspended:['معلّقة','bad']};
+const DOC_TYPES={license:'ترخيص / اعتماد رسمي',authorization:'تفويض الممثل',registration:'سجل تجاري / وثيقة تسجيل',other:'وثيقة أخرى'};
+const AUDIT_AR={created:'إنشاء الصفحة',updated:'تعديل المعلومات',member_added:'إضافة عضو',member_changed:'تغيير عضو',member_removed:'إزالة عضو',post_created:'نشر منشور',post_deleted:'حذف منشور',application_status:'تغيير حالة طلب',approved:'قبول التوثيق',rejected:'رفض التوثيق',suspended:'تعليق الصفحة',unsuspended:'رفع التعليق'};
+const KIND_BY_ROLE={owner:'*',director:'*',hr:['job','news','event'],training:['training','internship','admission','news','event'],research:['research','partnership','news','event']};
+function canKind(role,k){const a=KIND_BY_ROLE[role];return a==='*'||(Array.isArray(a)&&a.includes(k))}
+
+const $=(s,r=document)=>r.querySelector(s);
+const app=$('#app');
+let ME=null,IS_ADMIN=false,CAN_CREATE=false,PROFILE=null;
+
+/* ---------- helpers ---------- */
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+ for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;
+  if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
+ for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(k))}return e}
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4200)}
+function dateAr(d){return new Date(d).toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'})}
+function ago(d){const s=Math.max(1,(Date.now()-new Date(d))/1000);if(s<3600)return'منذ '+Math.ceil(s/60)+' دقيقة';if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';if(s<2592000)return'منذ '+Math.floor(s/86400)+' يوم';return dateAr(d)}
+function pill(text,cls){return h('span',{class:'pill'+(cls?' '+cls:''),text})}
+function stPill(map,k){const x=map[k]||[k,''];return pill(x[0],x[1])}
+function pub(path){return path?sb.storage.from('institution-assets').getPublicUrl(path).data.publicUrl:null}
+async function signed(bucket,path){const{data,error}=await sb.storage.from(bucket).createSignedUrl(path,3600);return error?null:data.signedUrl}
+function needLogin(){toast('سجّل الدخول أولاً');setTimeout(()=>{location.href='index.html'},1200)}
+function who(p){return (p&&(p.full_name||p.username))||'عضو SIB'}
+function avatar(url,name){const a=h('div',{class:'av'});if(url)a.append(h('img',{src:url,alt:''}));else a.textContent=(name||'؟').trim().slice(0,1);return a}
+function crumbs(parts){const c=h('div',{class:'crumbs'},h('a',{href:'index.html',text:'الرئيسية'}));
+ parts.forEach(p=>{c.append('›');c.append(p.href?h('a',{href:p.href,text:p.t}):h('span',{text:p.t}))});return c}
+function logoBox(i){const b=h('div',{class:'lg'});const u=pub(i.logo_path);if(u)b.append(h('img',{src:u,alt:''}));else b.textContent=(TYPES[i.type]||TYPES.hospital).icon;return b}
+async function shrink(file,max){
+ if(!file.type.startsWith('image/'))return file;
+ try{const bmp=await createImageBitmap(file);const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));return blob?new File([blob],'img.jpg',{type:'image/jpeg'}):file}catch(e){return file}}
+function ext(f){return f.type==='application/pdf'?'pdf':f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg'}
+function field(label,el,hint){return [h('label',{text:label}),el,hint?h('div',{class:'hint',text:hint}):null]}
+function input(v,attrs){const i=h('input',attrs||{});i.value=v==null?'':v;return i}
+function area(v,attrs){const t=h('textarea',attrs||{});t.value=v==null?'':v;return t}
+function select(opts,val){const s=h('select');for(const[k,t]of opts)s.append(h('option',{value:k,text:t,selected:k===val}));return s}
+function decorate(root){try{window.SIBVerify&&SIBVerify.decorate(root)}catch(e){}}
+
+/* ---------- routing ---------- */
+function route(){const q=new URLSearchParams(location.search);
+ if(q.get('new'))return showNew();
+ if(q.get('id'))return showInst(q.get('id'),q.get('tab'),!!q.get('manage'));
+ return showList(q.get('tab')||'all')}
+function go(params){const u=new URL(location.href);u.search='';Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));history.pushState({},'',u);route();scrollTo(0,0)}
+window.addEventListener('popstate',route);
+
+/* ---------- directory ---------- */
+const F={q:'',type:'',city:''};
+async function showList(tab){
+ app.replaceChildren(crumbs([{t:'المؤسسات'}]));
+ const tabs=h('div',{class:'tabs'},
+  h('button',{class:tab==='all'?'on':'',text:'دليل المؤسسات',onclick:()=>go({})}),
+  ME?h('button',{class:tab==='mine'?'on':'',text:'مؤسساتي',onclick:()=>go({tab:'mine'})}):null,
+  ME?h('button',{class:tab==='apps'?'on':'',text:'طلباتي',onclick:()=>go({tab:'apps'})}):null,
+  IS_ADMIN?h('button',{class:tab==='review'?'on':'',text:'مراجعة الطلبات',onclick:()=>go({tab:'review'})}):null,
+  h('button',{class:'btn soft',style:'margin-inline-start:auto',text:'+ فتح صفحة مؤسسة',onclick:()=>ME?go({new:1}):needLogin()}));
+ app.append(tabs);
+ const box=h('div');app.append(box);
+ if(tab==='mine')return listMine(box);
+ if(tab==='apps')return listMyApps(box);
+ if(tab==='review')return listReview(box);
+ const bar=h('div',{class:'toolbar'});
+ const s=h('input',{type:'search',placeholder:'ابحث عن مؤسسة…',value:F.q});
+ const t=select([['','كل الأنواع'],...ROOT_TYPES.map(k=>[k,TYPES[k].ar])],F.type);
+ const c=h('input',{placeholder:'المدينة',value:F.city,style:'max-width:160px'});
+ let tm;const reload=()=>{clearTimeout(tm);tm=setTimeout(load,250)};
+ s.oninput=()=>{F.q=s.value.trim();reload()};t.onchange=()=>{F.type=t.value;load()};c.oninput=()=>{F.city=c.value.trim();reload()};
+ bar.append(s,t,c);box.append(bar);const grid=h('div',{class:'grid'});box.append(grid);
+ async function load(){
+  grid.replaceChildren(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+  let q=sb.from('institutions').select('*').is('parent_id',null).eq('status','verified').order('created_at',{ascending:false}).limit(60);
+  if(F.type)q=q.eq('type',F.type);
+  if(F.q)q=q.ilike('name','%'+F.q.replace(/[%,()]/g,' ')+'%');
+  if(F.city)q=q.ilike('city','%'+F.city.replace(/[%,()]/g,' ')+'%');
+  const{data,error}=await q;
+  if(error){grid.replaceChildren(h('div',{class:'empty',text:'تعذر التحميل: '+error.message}));return}
+  if(!data.length){grid.replaceChildren(h('div',{class:'empty',text:'لا توجد مؤسسات موثقة بعد. كن أول من يفتح صفحة مؤسسته.'}));return}
+  grid.replaceChildren(...data.map(i=>instCard(i)))}
+ load();
+}
+function instCard(i,extra){return h('div',{class:'card icard',onclick:()=>go({id:i.id})},logoBox(i),h('div',{style:'min-width:0'},
+  h('h3',{text:i.name}),h('div',{class:'meta'},pill(TYPES[i.type].ar),i.city?h('span',{text:'📍 '+i.city}):null,extra||null),
+  i.tagline?h('p',{text:i.tagline}):null))}
+
+async function listMine(box){
+ box.append(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+ const{data:ms}=await sb.from('institution_members').select('institution_id,role,status').eq('user_id',ME.id);
+ const ids=(ms||[]).map(m=>m.institution_id);
+ if(!ids.length){box.replaceChildren(h('div',{class:'empty',text:'ما عندك حتى مؤسسة بعد.'}));return}
+ const{data}=await sb.from('institutions').select('*').in('id',ids);
+ const grid=h('div',{class:'grid'});
+ (data||[]).forEach(i=>{const m=ms.find(x=>x.institution_id===i.id);
+  grid.append(instCard(i,h('span',{},stPill(INST_ST,i.status),' ',pill(ROLES[m.role]+(m.status!=='active'?' ('+(m.status==='invited'?'دعوة':'طلب')+')':'')))))});
+ box.replaceChildren(grid)}
+
+async function listMyApps(box){
+ box.append(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+ const{data:apps}=await sb.from('institution_applications').select('*').eq('applicant_id',ME.id).order('created_at',{ascending:false});
+ if(!apps||!apps.length){box.replaceChildren(h('div',{class:'empty',text:'ما قدمتي حتى طلب بعد.'}));return}
+ const{data:posts}=await sb.from('institution_posts').select('id,title,kind').in('id',apps.map(a=>a.post_id));
+ const{data:insts}=await sb.from('institutions').select('id,name').in('id',[...new Set(apps.map(a=>a.institution_id))]);
+ box.replaceChildren(...apps.map(a=>{const p=(posts||[]).find(x=>x.id===a.post_id),i=(insts||[]).find(x=>x.id===a.institution_id);
+  return h('div',{class:'card'},h('div',{class:'meta'},stPill(APP_ST,a.status),p?pill(KINDS[p.kind].ar):null,h('span',{text:ago(a.created_at)})),
+   h('h3',{style:'margin:6px 0',text:(p?p.title:'عرض محذوف')}),i?h('a',{href:'?id='+i.id,text:i.name,onclick:e=>{e.preventDefault();go({id:i.id})}}):null,
+   a.response?h('div',{class:'box'},h('b',{text:'رد المؤسسة: '}),a.response):null,
+   h('div',{class:'toolbar',style:'margin:10px 0 0'},
+    ['submitted','reviewing'].includes(a.status)?h('button',{class:'btn sm',text:'سحب الطلب',onclick:async()=>{if(!confirm('سحب هاد الطلب؟'))return;const{error}=await sb.from('institution_applications').update({status:'withdrawn'}).eq('id',a.id);if(error)return toast(error.message,true);listMyApps(box)}}):null,
+    h('button',{class:'btn sm danger',text:'حذف طلبي وملفاتي',onclick:async()=>{if(!confirm('حذف الطلب نهائياً مع الملف المرفق؟'))return;
+     if(a.doc_path)await sb.storage.from('institution-applications').remove([a.doc_path]);
+     const{error}=await sb.from('institution_applications').delete().eq('id',a.id);if(error)return toast(error.message,true);listMyApps(box)}})))}))}
+
+async function listReview(box){
+ box.append(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+ const{data}=await sb.from('institutions').select('*').is('parent_id',null).eq('status','pending').order('created_at');
+ if(!data||!data.length){box.replaceChildren(h('div',{class:'empty',text:'لا توجد طلبات قيد المراجعة.'}));return}
+ const out=[];
+ for(const i of data){
+  const{data:ds}=await sb.from('institution_documents').select('*').eq('institution_id',i.id);
+  const links=h('div');
+  for(const d of ds||[]){const u=await signed('institution-docs',d.storage_path);links.append(h('div',{},u?h('a',{href:u,target:'_blank',rel:'noopener',text:'📎 '+DOC_TYPES[d.doc_type]+(d.note?' — '+d.note:'')}):'(تعذر فتح الملف)'))}
+  if(!(ds||[]).length)links.append(h('div',{class:'hint',text:'لا توجد وثائق مرفقة'}));
+  out.push(h('div',{class:'card'},h('div',{class:'meta'},pill(TYPES[i.type].ar),i.city?h('span',{text:'📍 '+i.city}):null,h('span',{text:ago(i.created_at)})),
+   h('h3',{style:'margin:6px 0',text:i.name}),i.description?h('p',{text:i.description}):null,
+   h('div',{class:'hint',text:[i.phone,i.email,i.website,i.address].filter(Boolean).join(' • ')}),links,
+   h('div',{class:'toolbar',style:'margin:10px 0 0'},
+    h('button',{class:'btn primary sm',text:'✓ توثيق المؤسسة',onclick:async()=>{if(!confirm('توثيق «'+i.name+'»؟ تأكد من الوثائق.'))return;const{error}=await sb.rpc('sib_inst_review',{p_inst:i.id,p_approve:true,p_reason:null});if(error)return toast(error.message,true);toast('تم التوثيق');listReview(box)}}),
+    h('button',{class:'btn sm danger',text:'✕ رفض',onclick:async()=>{const r=prompt('سبب الرفض (يظهر لصاحب الطلب)');if(!r||r.trim().length<3)return;const{error}=await sb.rpc('sib_inst_review',{p_inst:i.id,p_approve:false,p_reason:r});if(error)return toast(error.message,true);listReview(box)}}),
+    h('button',{class:'btn sm',text:'فتح الصفحة',onclick:()=>go({id:i.id})}))))}
+ box.replaceChildren(...out)}
+
+/* ---------- create institution ---------- */
+function showNew(){
+ app.replaceChildren(crumbs([{t:'المؤسسات',href:'institutions.html'},{t:'فتح صفحة مؤسسة'}]));
+ if(!ME)return app.append(h('div',{class:'card'},h('h2',{text:'سجّل الدخول أولاً'}),h('a',{class:'btn primary',href:'index.html',text:'تسجيل الدخول'})));
+ if(!CAN_CREATE)return app.append(h('div',{class:'card'},h('h2',{text:'فتح صفحة مؤسسة مخصص للمهنيين الموثقين'}),h('p',{text:'وثّق حسابك أولاً من الموقع الرئيسي، وبعدها تقدر تطلب فتح صفحة مؤسستك.'}),h('a',{class:'btn primary',href:'index.html',text:'توثيق الحساب'})));
+ const S={type:'hospital'};
+ const f=h('div',{class:'card form'},h('h2',{text:'طلب فتح صفحة مؤسسة'}),
+  h('div',{class:'banner warn',text:'الصفحة ما كتبانش للعموم حتى يراجع فريق SIB الوثائق ويوثق المؤسسة. خاصك تكون ممثلاً مخولاً للمؤسسة.'}));
+ const type=select(ROOT_TYPES.map(k=>[k,TYPES[k].icon+' '+TYPES[k].ar]),'hospital');
+ const name=input('',{maxlength:'160',placeholder:'الاسم الرسمي للمؤسسة'}),tag=input('',{maxlength:'200'}),city=input('',{maxlength:'80'}),addr=input('',{maxlength:'250'}),
+  phone=input('',{maxlength:'40',dir:'ltr'}),email=input('',{type:'email',dir:'ltr'}),web=input('',{placeholder:'https://',dir:'ltr'}),
+  desc=area('',{maxlength:'3000',style:'min-height:120px'}),spec=input('',{placeholder:'مثال: القلب، الأعصاب، الأشعة'});
+ const dtype=select(Object.entries(DOC_TYPES),'license'),dfile=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,application/pdf'});
+ f.append(...field('نوع المؤسسة',type),...field('الاسم الرسمي',name,'ما يمكنش تبديلو من بعد التوثيق إلا عبر الإدارة.'),...field('شعار مختصر (اختياري)',tag),
+  h('div',{class:'grid2'},h('div',{},...field('المدينة',city)),h('div',{},...field('الهاتف',phone))),
+  h('div',{class:'grid2'},h('div',{},...field('البريد الرسمي',email)),h('div',{},...field('الموقع الإلكتروني',web))),
+  ...field('العنوان',addr),...field('نبذة عن المؤسسة',desc),...field('التخصصات (مفصولة بفاصلة)',spec),
+  h('h3',{style:'margin:18px 0 0;color:var(--navy)',text:'وثيقة التوثيق'}),
+  h('div',{class:'hint',text:'مثلاً: ترخيص رسمي، أو وثيقة تثبت أنك مخول بتمثيل المؤسسة. تبقى سرية، وكيشوفها غير فريق المراجعة.'}),
+  h('div',{class:'grid2'},h('div',{},...field('نوع الوثيقة',dtype)),h('div',{},...field('الملف (JPG, PNG أو PDF، 15MB)',dfile))));
+ const send=h('button',{class:'btn primary',text:'إرسال الطلب',onclick:async function(){
+  if(name.value.trim().length<3)return toast('دخل الاسم الرسمي',true);
+  if(web.value&&!/^https:\/\//i.test(web.value.trim()))return toast('الموقع خاصو يبدا بـ https://',true);
+  if(!dfile.files[0])return toast('أرفق وثيقة التوثيق',true);
+  if(dfile.files[0].size>15*1024*1024)return toast('الملف كبير بزاف',true);
+  this.disabled=true;this.textContent='جارٍ الإرسال…';
+  const row={type:type.value,name:name.value.trim(),tagline:tag.value.trim()||null,city:city.value.trim()||null,address:addr.value.trim()||null,phone:phone.value.trim()||null,
+   email:email.value.trim()||null,website:web.value.trim()||null,description:desc.value.trim()||null,specialties:spec.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)};
+  const{data,error}=await sb.from('institutions').insert(row).select('id').single();
+  if(error){this.disabled=false;this.textContent='إرسال الطلب';return toast('تعذر الإرسال: '+error.message,true)}
+  const file=await shrink(dfile.files[0],3000);const path=`${data.id}/${crypto.randomUUID()}.${ext(file)}`;
+  const up=await sb.storage.from('institution-docs').upload(path,file,{contentType:file.type});
+  if(!up.error)await sb.from('institution_documents').insert({institution_id:data.id,storage_path:path,doc_type:dtype.value});
+  else toast('تم إنشاء الطلب ولكن الوثيقة ما تباتش. أعد رفعها من لوحة الإدارة.',true);
+  toast('توصلنا بطلبك. غادي نراجعو الوثائق ونتواصلو معك.');go({id:data.id,manage:1,tab:'docs'})}});
+ f.append(h('div',{class:'toolbar',style:'margin-top:16px'},h('button',{class:'btn',text:'إلغاء',onclick:()=>go({})}),send));
+ app.append(f)}
+
+/* ---------- institution page ---------- */
+async function showInst(id,tab,manage){
+ app.replaceChildren(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+ const{data:inst}=await sb.from('institutions').select('*').eq('id',id).maybeSingle();
+ if(!inst){app.replaceChildren(crumbs([{t:'المؤسسات',href:'institutions.html'}]),h('div',{class:'empty',text:'المؤسسة غير موجودة، أو ما زالت قيد المراجعة.'}));return}
+ let role=null,mine=null;
+ if(ME){const r=await sb.rpc('sib_inst_role',{i:id});role=r.data||null;
+  const m=await sb.from('institution_members').select('*').eq('institution_id',id).eq('user_id',ME.id).maybeSingle();mine=m.data||null}
+ const ctx={inst,role,mine,isManage:role==='owner'||role==='director'};
+ if(manage&&role)return showManage(ctx,tab||'info');
+ return showPublic(ctx,tab||'overview')}
+
+function typeLabel(i,parent){return i.type==='department'&&parent?TYPES[parent.type].dept:TYPES[i.type].ar}
+
+async function showPublic(ctx,tab){
+ const{inst,role,mine}=ctx;
+ let parent=null;
+ if(inst.parent_id){const p=await sb.from('institutions').select('*').eq('id',inst.parent_id).maybeSingle();parent=p.data}
+ const[{data:depts},{data:posts},fc]=await Promise.all([
+  sb.from('institutions').select('*').eq('parent_id',inst.id).eq('status','verified').order('name'),
+  sb.from('institution_posts').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false}),
+  sb.rpc('sib_inst_follower_count',{p_inst:inst.id})]);
+ let members=[],following=false,myApps={};
+ if(ME){const m=await sb.rpc('sib_inst_members',{p_inst:inst.id,p_include_children:true});members=(m.data||[]).filter(x=>x.status==='active');
+  const f=await sb.from('institution_follows').select('user_id').eq('institution_id',inst.id).eq('user_id',ME.id).maybeSingle();following=!!f.data;
+  const ids=(posts||[]).map(p=>p.id);if(ids.length){const a=await sb.from('institution_applications').select('post_id,status').eq('applicant_id',ME.id).in('post_id',ids);(a.data||[]).forEach(x=>myApps[x.post_id]=x.status)}}
+ const openPosts=(posts||[]).filter(p=>p.status==='open'&&['job','training','internship','admission'].includes(p.kind));
+ const root=h('div');
+ root.append(crumbs(parent?[{t:'المؤسسات',href:'institutions.html'},{t:parent.name,href:'?id='+parent.id},{t:inst.name}]:[{t:'المؤسسات',href:'institutions.html'},{t:inst.name}]));
+ if(inst.status!=='verified')root.append(h('div',{class:'banner '+(inst.status==='pending'?'warn':'bad'),text:inst.status==='pending'?'هاد الصفحة قيد المراجعة وما كتبانش للعموم.':inst.status==='rejected'?'تم رفض الطلب: '+(inst.reject_reason||''):'هاد الصفحة معلّقة: '+(inst.reject_reason||'')}));
+ if(mine&&mine.status==='invited')root.append(h('div',{class:'banner ok'},'عندك دعوة للانضمام إلى هاد المؤسسة بصفة «'+ROLES[mine.role]+'». ',
+  h('button',{class:'btn primary sm',text:'قبول الدعوة',onclick:async()=>{const{error}=await sb.from('institution_members').update({status:'active'}).eq('institution_id',inst.id).eq('user_id',ME.id);if(error)return toast(error.message,true);showInst(inst.id)}}),' ',
+  h('button',{class:'btn sm',text:'رفض',onclick:async()=>{await sb.from('institution_members').delete().eq('institution_id',inst.id).eq('user_id',ME.id);showInst(inst.id)}})));
+ const cover=h('div',{class:'cover'});const cu=pub(inst.cover_path);if(cu)cover.style.backgroundImage=`url("${cu}")`;
+ const actions=h('div',{class:'toolbar',style:'margin:0'});
+ if(inst.status==='verified'){
+  const fb=h('button',{class:'btn '+(following?'':'soft'),text:following?'✓ متابَع':'+ متابعة',onclick:async()=>{if(!ME)return needLogin();
+   if(following)await sb.from('institution_follows').delete().eq('institution_id',inst.id).eq('user_id',ME.id);else await sb.from('institution_follows').insert({institution_id:inst.id,user_id:ME.id});showInst(inst.id,tab)}});
+  actions.append(fb);
+  if(!role&&!mine)actions.append(h('button',{class:'btn',text:'طلب الانتماء',onclick:async()=>{if(!ME)return needLogin();const{error}=await sb.from('institution_members').insert({institution_id:inst.id,user_id:ME.id,role:'member',status:'requested'});if(error)return toast(error.message,true);toast('تم إرسال طلبك. غادي تراجعو الإدارة.');showInst(inst.id,tab)}}));
+  if(mine&&mine.status==='requested')actions.append(h('button',{class:'btn',text:'إلغاء طلب الانتماء',onclick:async()=>{await sb.from('institution_members').delete().eq('institution_id',inst.id).eq('user_id',ME.id);showInst(inst.id,tab)}}));
+  if(mine&&mine.status==='active'&&mine.role==='member')actions.append(h('button',{class:'btn',text:'مغادرة المؤسسة',onclick:async()=>{if(!confirm('مغادرة هاد المؤسسة؟'))return;await sb.from('institution_members').delete().eq('institution_id',inst.id).eq('user_id',ME.id);showInst(inst.id,tab)}}))}
+ if(role)actions.append(h('button',{class:'btn primary',text:'⚙ لوحة الإدارة',onclick:()=>go({id:inst.id,manage:1})}));
+ if(IS_ADMIN&&!inst.parent_id&&['verified','suspended'].includes(inst.status))actions.append(h('button',{class:'btn danger',text:inst.status==='suspended'?'رفع التعليق':'تعليق الصفحة',onclick:async()=>{
+  const sus=inst.status==='verified';const r=sus?prompt('سبب التعليق'):null;if(sus&&!r)return;
+  const{error}=await sb.rpc('sib_inst_set_suspended',{p_inst:inst.id,p_suspended:sus,p_reason:r});if(error)return toast(error.message,true);showInst(inst.id)}}));
+ root.append(h('div',{class:'card ihead'},cover,h('div',{class:'ibar'},logoBox(inst),h('div',{class:'info'},
+  h('h1',{},inst.name,' ',inst.status==='verified'?h('span',{class:'pill ok',title:'تمت مراجعة وثائق المؤسسة من طرف SIB',text:'✓ موثقة'}):null),
+  h('div',{class:'meta'},pill(typeLabel(inst,parent)),inst.city?h('span',{text:'📍 '+inst.city}):null),inst.tagline?h('div',{class:'hint',text:inst.tagline}):null),actions)));
+ root.append(h('div',{class:'stats'},
+  stat(members.length||'—','أعضاء وأطباء'),stat((depts||[]).length,inst.parent_id?'—':(TYPES[inst.type].dept)+'ات'),stat(openPosts.length,'عروض مفتوحة'),stat(fc.data||0,'متابعون')));
+ const TABS=[['overview','نظرة عامة'],...(inst.parent_id?[]:[['depts','الأقسام']]),['staff','الأطباء والطاقم'],['offers','التوظيف والتكوين'],['news','الأخبار والأنشطة'],['research','البحث والشراكات']];
+ const tabs=h('div',{class:'tabs'},...TABS.map(([k,t])=>h('button',{class:tab===k?'on':'',text:t,onclick:()=>go({id:inst.id,tab:k})})));
+ root.append(tabs);
+ const body=h('div');root.append(body);
+ const kindPosts=ks=>(posts||[]).filter(p=>ks.includes(p.kind));
+ const postList=(ks,empty)=>{const l=kindPosts(ks);return l.length?l.map(p=>postCard(p,inst,myApps[p.id])):[h('div',{class:'empty',text:empty})]};
+ if(tab==='overview'){
+  const contact=h('div',{class:'card'},h('h2',{text:'معلومات الاتصال'}),
+   ...[['📞',inst.phone],['✉️',inst.email,inst.email&&'mailto:'+inst.email],['🌐',inst.website,inst.website],['📍',[inst.address,inst.city].filter(Boolean).join('، ')]].filter(x=>x[1]).map(([ic,v,href])=>h('div',{style:'margin:6px 0;overflow-wrap:anywhere'},ic+' ',href?h('a',{href,target:'_blank',rel:'noopener noreferrer',text:v}):v)));
+  if(!inst.phone&&!inst.email&&!inst.website&&!inst.address)contact.append(h('div',{class:'hint',text:'لا توجد معلومات اتصال.'}));
+  const news=kindPosts(['news','event']).slice(0,3);
+  body.append(h('div',{class:'two'},h('div',{},h('div',{class:'card'},h('h2',{text:'نبذة عن المؤسسة'}),h('p',{style:'white-space:pre-wrap',text:inst.description||'لا توجد نبذة بعد.'}),
+    inst.specialties&&inst.specialties.length?h('div',{},...inst.specialties.map(s=>h('span',{class:'pill',style:'margin:2px',text:s}))):null),
+   news.length?h('div',{},h('h2',{style:'margin:16px 0 8px;font-size:17px;color:var(--navy)',text:'آخر الأخبار'}),...news.map(p=>postCard(p,inst))):null),contact))}
+ else if(tab==='depts'){
+  body.append((depts||[]).length?h('div',{class:'grid'},...depts.map(d=>instCard(d))):h('div',{class:'empty',text:'لا توجد أقسام مسجلة بعد.'}))}
+ else if(tab==='staff'){
+  if(!ME)body.append(h('div',{class:'empty'},'سجّل الدخول لرؤية الأطباء والطاقم. ',h('a',{href:'index.html',text:'تسجيل الدخول'})));
+  else if(!members.length)body.append(h('div',{class:'empty',text:'لا يوجد أعضاء معلنون بعد.'}));
+  else{const g=h('div',{class:'grid'});members.forEach(m=>g.append(h('div',{class:'card person'},avatar(m.avatar_url,m.full_name),h('div',{style:'min-width:0'},
+    h('b',{text:m.full_name}),' ',h('span',{'data-sib-verify':m.user_id}),h('div',{class:'hint',text:[m.title,m.specialty].filter(Boolean).join(' • ')}),
+    ['owner','director'].includes(m.role)?pill(ROLES[m.role]):null))));body.append(g);decorate(body)}}
+ else if(tab==='offers')body.append(...postList(['job','training','internship','admission'],'لا توجد عروض حالياً.'));
+ else if(tab==='news')body.append(...postList(['news','event'],'لا توجد أخبار بعد.'));
+ else if(tab==='research')body.append(...postList(['research','partnership'],'لا توجد مشاريع أو عروض شراكة بعد.'));
+ root.append(h('div',{class:'disc',text:'SIB شبكة مهنية: لا تُنشر هنا بيانات المرضى. صفحات المؤسسات تُنشر بعد مراجعة الوثائق.'}));
+ app.replaceChildren(root)}
+function stat(n,l){return h('div',{class:'stat'},h('b',{text:String(n)}),h('span',{text:l}))}
+
+function postCard(p,inst,myStatus){
+ const k=KINDS[p.kind];const expired=p.deadline&&new Date(p.deadline)<new Date(new Date().toDateString());
+ const open=p.status==='open'&&!expired;
+ const c=h('div',{class:'card post'},h('div',{class:'meta'},pill(k.ar),p.status==='closed'||expired?pill('مغلق','gray'):null,p.status==='draft'?pill('مسودة','warn'):null,
+   p.specialty?h('span',{text:'🩺 '+p.specialty}):null,p.location?h('span',{text:'📍 '+p.location}):null,
+   p.starts_at?h('span',{text:'📅 '+dateAr(p.starts_at)}):null,p.deadline?h('span',{text:'⏳ آخر أجل: '+dateAr(p.deadline)}):null,h('span',{text:ago(p.created_at)})),
+  h('h3',{text:p.title}),p.body?h('div',{class:'body',text:p.body}):null);
+ const act=h('div',{class:'toolbar',style:'margin:0'});
+ if(p.link)act.append(h('a',{class:'btn sm',href:p.link,target:'_blank',rel:'noopener noreferrer',text:'رابط خارجي ↗'}));
+ if(k.apply&&open){
+  if(myStatus)act.append(h('span',{},'طلبك: ',stPill(APP_ST,myStatus)));
+  else act.append(h('button',{class:'btn primary sm',text:k.apply,onclick:()=>ME?applyModal(p,inst):needLogin()}))}
+ c.append(act);return c}
+
+function applyModal(p,inst){
+ const name=input((PROFILE&&(PROFILE.full_name||''))||'',{maxlength:'120'}),email=input(ME.email||'',{type:'email',dir:'ltr'}),phone=input('',{maxlength:'40',dir:'ltr'}),
+  msg=area('',{maxlength:'2000',placeholder:'رسالة قصيرة (اختياري)'}),file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,application/pdf'}),
+  consent=h('input',{type:'checkbox'});
+ const m=h('div',{class:'modal'});
+ const close=()=>m.remove();
+ const send=h('button',{class:'btn primary',text:'إرسال الطلب',onclick:async function(){
+  if(name.value.trim().length<2)return toast('دخل اسمك',true);
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim()))return toast('بريد غير صحيح',true);
+  if(!consent.checked)return toast('خاصك توافق على الشرط',true);
+  const f=file.files[0];if(f&&f.size>10*1024*1024)return toast('الملف كبير بزاف (10MB كحد أقصى)',true);
+  this.disabled=true;this.textContent='جارٍ الإرسال…';
+  let path=null;
+  if(f){const cf=await shrink(f,2600);path=`${ME.id}/${p.id}/${crypto.randomUUID()}.${ext(cf)}`;
+   const up=await sb.storage.from('institution-applications').upload(path,cf,{contentType:cf.type});if(up.error){this.disabled=false;this.textContent='إرسال الطلب';return toast('تعذر رفع الملف: '+up.error.message,true)}}
+  const{error}=await sb.from('institution_applications').insert({post_id:p.id,applicant_name:name.value.trim(),contact_email:email.value.trim(),phone:phone.value.trim()||null,message:msg.value.trim()||null,doc_path:path,consent:true});
+  if(error){if(path)await sb.storage.from('institution-applications').remove([path]);this.disabled=false;this.textContent='إرسال الطلب';return toast(error.message.includes('duplicate')?'سبق وقدمتي طلباً لهاد العرض':'تعذر الإرسال: '+error.message,true)}
+  close();toast('تم إرسال طلبك. تقدر تتبع حالتو من «طلباتي».');showInst(inst.id,'offers')}});
+ m.append(h('div',{class:'card form'},h('h2',{text:p.title}),h('div',{class:'hint',text:'سيصل طلبك إلى '+inst.name+' فقط.'}),
+  ...field('الاسم الكامل',name),...field('البريد الإلكتروني',email),...field('الهاتف (اختياري)',phone),...field('رسالة',msg),
+  ...field('ملف مرفق (CV، شهادة…) — اختياري',file,'JPG أو PNG أو PDF، 10MB كحد أقصى'),
+  h('label',{style:'display:flex;gap:8px;align-items:flex-start;font-weight:400'},consent,'أوافق على مشاركة هاته المعلومات والملف مع هاد المؤسسة فقط، لغرض دراسة طلبي. أؤكد أن عمري 18 سنة أو أكثر، أو أن وليّ أمري موافق. يمكنني سحب طلبي وحذف ملفاتي في أي وقت من «طلباتي».'),
+  h('div',{class:'toolbar',style:'margin-top:14px'},h('button',{class:'btn',text:'إلغاء',onclick:close}),send)));
+ m.addEventListener('click',e=>{if(e.target===m)close()});document.body.append(m)}
+
+/* ---------- management dashboard ---------- */
+async function showManage(ctx,tab){
+ const{inst,role,isManage}=ctx;
+ const root=h('div');
+ root.append(crumbs([{t:'المؤسسات',href:'institutions.html'},{t:inst.name,href:'?id='+inst.id},{t:'لوحة الإدارة'}]));
+ root.append(h('div',{class:'card',style:'display:flex;gap:14px;align-items:center;flex-wrap:wrap'},logoBox(inst),h('div',{style:'flex:1;min-width:180px'},h('h2',{style:'margin:0',text:inst.name}),
+  h('div',{class:'meta'},stPill(INST_ST,inst.status),pill('دورك: '+ROLES[role]))),h('button',{class:'btn',text:'← عرض الصفحة العامة',onclick:()=>go({id:inst.id})})));
+ if(inst.status==='pending')root.append(h('div',{class:'banner warn',text:'الطلب قيد المراجعة. أرفق وثائق التوثيق إن لم تفعل، وستصبح الصفحة ظاهرة بعد قبولها.'}));
+ if(inst.status==='rejected')root.append(h('div',{class:'banner bad',text:'تم رفض الطلب: '+(inst.reject_reason||'')}));
+ if(inst.status==='suspended')root.append(h('div',{class:'banner bad',text:'الصفحة معلّقة من طرف الإدارة: '+(inst.reject_reason||'')}));
+ const T=isManage?[['info','المعلومات'],...(inst.parent_id?[]:[['depts','الأقسام']]),['members','الأعضاء والصلاحيات'],['posts','المنشورات والعروض'],['apps','الطلبات'],...(inst.parent_id?[]:[['docs','التوثيق']]),['stats','الإحصائيات والسجل']]
+  :[['posts','المنشورات والعروض'],['apps','الطلبات']];
+ if(!T.some(x=>x[0]===tab))tab=T[0][0];
+ root.append(h('div',{class:'tabs'},...T.map(([k,t])=>h('button',{class:tab===k?'on':'',text:t,onclick:()=>go({id:inst.id,manage:1,tab:k})}))));
+ const body=h('div');root.append(body);app.replaceChildren(root);
+ const reload=()=>showInst(inst.id,tab,true);
+ if(tab==='info')mInfo(body,ctx,reload);
+ else if(tab==='depts')await mDepts(body,ctx,reload);
+ else if(tab==='members')await mMembers(body,ctx,reload);
+ else if(tab==='posts')await mPosts(body,ctx,reload);
+ else if(tab==='apps')await mApps(body,ctx);
+ else if(tab==='docs')await mDocs(body,ctx,reload);
+ else if(tab==='stats')await mStats(body,ctx)}
+
+function mInfo(body,ctx,reload){
+ const{inst}=ctx;const lockName=inst.status==='verified'&&!IS_ADMIN;
+ const name=input(inst.name,{maxlength:'160',disabled:lockName}),tag=input(inst.tagline,{maxlength:'200'}),city=input(inst.city,{maxlength:'80'}),addr=input(inst.address,{maxlength:'250'}),
+  phone=input(inst.phone,{maxlength:'40',dir:'ltr'}),email=input(inst.email,{type:'email',dir:'ltr'}),web=input(inst.website,{placeholder:'https://',dir:'ltr'}),
+  desc=area(inst.description,{maxlength:'3000',style:'min-height:130px'}),spec=input((inst.specialties||[]).join('، '));
+ const mkUp=(label,key,max)=>{const fi=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',style:'display:none'});
+  fi.onchange=async()=>{const f=fi.files[0];if(!f)return;const cf=await shrink(f,max);const path=`${inst.id}/${key}-${Date.now()}.jpg`;
+   const up=await sb.storage.from('institution-assets').upload(path,cf,{contentType:cf.type,upsert:true});if(up.error)return toast(up.error.message,true);
+   const old=inst[key+'_path'];const{error}=await sb.from('institutions').update({[key+'_path']:path}).eq('id',inst.id);if(error)return toast(error.message,true);
+   if(old)await sb.storage.from('institution-assets').remove([old]);toast('تم التحديث');reload()};
+  return [h('button',{class:'btn',text:label,onclick:()=>fi.click()}),fi]};
+ const card=h('div',{class:'card form'},h('h2',{text:'معلومات المؤسسة'}),
+  h('div',{class:'toolbar'},...mkUp('تغيير الشعار','logo',600),...mkUp('تغيير صورة الغلاف','cover',1800)),
+  ...field('الاسم الرسمي',name,lockName?'الاسم مقفل بعد التوثيق. تواصل مع إدارة SIB لتغييره.':null),...field('شعار مختصر',tag),
+  h('div',{class:'grid2'},h('div',{},...field('المدينة',city)),h('div',{},...field('الهاتف',phone))),
+  h('div',{class:'grid2'},h('div',{},...field('البريد',email)),h('div',{},...field('الموقع الإلكتروني',web))),
+  ...field('العنوان',addr),...field('نبذة',desc),...field('التخصصات (مفصولة بفاصلة)',spec),
+  h('div',{class:'toolbar',style:'margin-top:14px'},h('button',{class:'btn primary',text:'حفظ',onclick:async function(){
+   if(web.value&&!/^https:\/\//i.test(web.value.trim()))return toast('الموقع خاصو يبدا بـ https://',true);
+   const row={tagline:tag.value.trim()||null,city:city.value.trim()||null,address:addr.value.trim()||null,phone:phone.value.trim()||null,email:email.value.trim()||null,website:web.value.trim()||null,description:desc.value.trim()||null,specialties:spec.value.split(/[,،]/).map(x=>x.trim()).filter(Boolean)};
+   if(!lockName)row.name=name.value.trim();
+   const{error}=await sb.from('institutions').update(row).eq('id',inst.id);if(error)return toast(error.message,true);toast('تم الحفظ');reload()}}),
+   ctx.role==='owner'||inst.parent_id?h('button',{class:'btn danger',text:'حذف '+(inst.parent_id?'القسم':'المؤسسة'),onclick:async()=>{
+    if(!confirm('حذف نهائي لـ «'+inst.name+'» وكل منشوراتها وطلباتها؟'))return;
+    if(prompt('اكتب اسم المؤسسة للتأكيد')!==inst.name)return toast('الاسم غير مطابق',true);
+    const rm=[inst.logo_path,inst.cover_path].filter(Boolean);if(rm.length)await sb.storage.from('institution-assets').remove(rm);
+    const{error}=await sb.from('institutions').delete().eq('id',inst.id);if(error)return toast(error.message,true);toast('تم الحذف');go(inst.parent_id?{id:inst.parent_id,manage:1,tab:'depts'}:{})}}):null));
+ body.append(card)}
+
+async function mDepts(body,ctx,reload){
+ const{inst}=ctx;const dl=TYPES[inst.type].dept;
+ const{data}=await sb.from('institutions').select('*').eq('parent_id',inst.id).order('name');
+ const nm=input('',{maxlength:'160',placeholder:'اسم '+dl}),ds=area('',{maxlength:'1000',placeholder:'وصف مختصر (اختياري)'});
+ const add=h('div',{class:'card form'},h('h2',{text:'إضافة '+dl}),...field('الاسم',nm),...field('الوصف',ds),
+  h('div',{class:'toolbar',style:'margin-top:12px'},h('button',{class:'btn primary',text:'إضافة',onclick:async()=>{
+   if(nm.value.trim().length<2)return toast('دخل الاسم',true);
+   const{error}=await sb.from('institutions').insert({parent_id:inst.id,type:'department',name:nm.value.trim(),description:ds.value.trim()||null,city:inst.city});
+   if(error)return toast(error.message,true);toast('تمت الإضافة');reload()}})));
+ const list=h('div',{class:'card'},h('h2',{text:'الأقسام الحالية'}));
+ if(!(data||[]).length)list.append(h('div',{class:'empty',text:'لا توجد أقسام بعد.'}));
+ (data||[]).forEach(d=>list.append(h('div',{class:'row'},h('b',{text:d.name}),h('div',{class:'toolbar',style:'margin:0'},
+  h('button',{class:'btn sm',text:'عرض',onclick:()=>go({id:d.id})}),h('button',{class:'btn sm soft',text:'إدارة',onclick:()=>go({id:d.id,manage:1})})))));
+ body.append(add,list)}
+
+async function mMembers(body,ctx,reload){
+ const{inst,role}=ctx;const isOwner=role==='owner';
+ const{data,error}=await sb.rpc('sib_inst_members',{p_inst:inst.id,p_include_children:false});
+ if(error)return body.append(h('div',{class:'empty',text:error.message}));
+ const list=h('div',{class:'card'},h('h2',{text:'الأعضاء'}));
+ const st={active:'نشط',invited:'مدعو',requested:'طلب انتماء'};
+ (data||[]).forEach(m=>{
+  const isMe=m.user_id===ME.id;
+  const locked=m.role==='owner'&&!isOwner;
+  const rs=select(Object.entries(ROLES).filter(([k])=>k!=='owner'||m.role==='owner'),m.role);rs.disabled=locked||m.status!=='active'||m.role==='owner';
+  const ti=input(m.title,{maxlength:'80',placeholder:'المسمى',style:'max-width:150px'});ti.disabled=locked;
+  const row=h('div',{class:'row'},h('div',{class:'person'},avatar(m.avatar_url,m.full_name),h('div',{},h('b',{text:m.full_name||'عضو'}),h('div',{class:'meta'},pill(st[m.status]||m.status,m.status==='active'?'ok':'warn')))),
+   h('div',{class:'toolbar',style:'margin:0'},rs,ti));
+  const a=row.lastChild;
+  if(!locked){
+   a.append(h('button',{class:'btn sm',text:'حفظ',onclick:async()=>{const u={title:ti.value.trim()||null};if(m.status==='active'&&m.role!=='owner')u.role=rs.value;
+     const{error}=await sb.from('institution_members').update(u).eq('institution_id',inst.id).eq('user_id',m.user_id);if(error)return toast(error.message,true);toast('تم');reload()}}));
+   if(m.status==='requested')a.append(h('button',{class:'btn sm primary',text:'قبول',onclick:async()=>{const{error}=await sb.from('institution_members').update({status:'active'}).eq('institution_id',inst.id).eq('user_id',m.user_id);if(error)return toast(error.message,true);reload()}}));
+   if(m.role!=='owner'||(isOwner&&!isMe))a.append(h('button',{class:'btn sm danger',text:m.status==='requested'?'رفض':m.status==='invited'?'إلغاء الدعوة':'إزالة',onclick:async()=>{if(!confirm('متأكد؟'))return;const{error}=await sb.from('institution_members').delete().eq('institution_id',inst.id).eq('user_id',m.user_id);if(error)return toast(error.message,true);reload()}}));
+   if(isOwner&&!isMe&&m.status==='active')a.append(h('button',{class:'btn sm',text:'نقل الملكية',onclick:async()=>{if(!confirm('نقل ملكية المؤسسة لهاد الشخص؟ غادي تولي مديراً.'))return;const{error}=await sb.rpc('sib_inst_transfer_owner',{p_inst:inst.id,p_new_owner:m.user_id});if(error)return toast(error.message,true);reload()}}))}
+  list.append(row)});
+ const q=input('',{placeholder:'ابحث بالاسم أو اسم المستخدم'}),res=h('div'),rsel=select(Object.entries(ROLES).filter(([k])=>k!=='owner'),'member');
+ let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{res.replaceChildren();if(q.value.trim().length<2)return;
+  const{data:f}=await sb.rpc('sib_find_members',{q:q.value.trim()});
+  (f||[]).forEach(p=>{if((data||[]).some(x=>x.user_id===p.id))return;res.append(h('div',{class:'row'},h('div',{class:'person'},avatar(p.avatar_url,p.full_name),h('b',{text:p.full_name||p.username})),
+   h('button',{class:'btn sm primary',text:'دعوة',onclick:async()=>{const{error}=await sb.from('institution_members').insert({institution_id:inst.id,user_id:p.id,role:rsel.value,status:'invited'});if(error)return toast(error.message,true);toast('تم إرسال الدعوة');reload()}})))});
+  if(!res.children.length)res.append(h('div',{class:'hint',text:'لا نتائج'}))},300)};
+ body.append(list,h('div',{class:'card form'},h('h2',{text:'دعوة عضو'}),...field('الصفة',rsel),...field('بحث',q),res))}
+
+async function mPosts(body,ctx,reload){
+ const{inst,role}=ctx;
+ const{data}=await sb.from('institution_posts').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false});
+ const kinds=KINDS_BY_TYPE[inst.type].filter(k=>canKind(role,k));
+ const form=h('div',{class:'card form'});
+ function edit(p){
+  p=p||{};
+  const kind=select(kinds.map(k=>[k,KINDS[k].ar]),p.kind||kinds[0]);kind.disabled=!!p.id;
+  const ti=input(p.title,{maxlength:'200'}),bd=area(p.body,{maxlength:'5000',style:'min-height:130px'}),sp=input(p.specialty,{maxlength:'100'}),lo=input(p.location,{maxlength:'120'}),
+   dl=input(p.deadline?String(p.deadline).slice(0,10):'',{type:'date'}),sa=input(p.starts_at?String(p.starts_at).slice(0,10):'',{type:'date'}),lk=input(p.link,{placeholder:'https://',dir:'ltr'}),
+   stt=select([['open','منشور / مفتوح'],['closed','مغلق'],['draft','مسودة']],p.status||'open');
+  form.replaceChildren(h('h2',{text:p.id?'تعديل المنشور':'منشور جديد'}),
+   h('div',{class:'banner warn',text:'لا تنشر هنا أي معلومات عن مرضى. العروض والأخبار الإدارية فقط.'}),
+   ...field('النوع',kind),...field('العنوان',ti),...field('التفاصيل',bd),
+   h('div',{class:'grid2'},h('div',{},...field('التخصص',sp)),h('div',{},...field('المكان',lo))),
+   h('div',{class:'grid2'},h('div',{},...field('آخر أجل للتقديم',dl)),h('div',{},...field('تاريخ البدء / النشاط',sa))),
+   ...field('رابط خارجي (اختياري)',lk),...field('الحالة',stt),
+   h('div',{class:'toolbar',style:'margin-top:12px'},p.id?h('button',{class:'btn',text:'إلغاء',onclick:()=>edit()}):null,h('button',{class:'btn primary',text:'حفظ',onclick:async()=>{
+    if(ti.value.trim().length<3)return toast('دخل العنوان',true);
+    if(lk.value&&!/^https:\/\//i.test(lk.value.trim()))return toast('الرابط خاصو يبدا بـ https://',true);
+    const row={title:ti.value.trim(),body:bd.value.trim()||null,specialty:sp.value.trim()||null,location:lo.value.trim()||null,deadline:dl.value||null,starts_at:sa.value||null,link:lk.value.trim()||null,status:stt.value};
+    let r;if(p.id)r=await sb.from('institution_posts').update(row).eq('id',p.id);else r=await sb.from('institution_posts').insert({...row,kind:kind.value,institution_id:inst.id});
+    if(r.error)return toast(r.error.message,true);toast('تم الحفظ');reload()}})))}
+ if(!kinds.length)form.append(h('div',{class:'empty',text:'صلاحياتك لا تسمح بالنشر.'}));else edit();
+ const list=h('div',{class:'card'},h('h2',{text:'المنشورات'}));
+ if(!(data||[]).length)list.append(h('div',{class:'empty',text:'لا توجد منشورات بعد.'}));
+ (data||[]).forEach(p=>{const can=canKind(role,p.kind);
+  list.append(h('div',{class:'row'},h('div',{},h('b',{text:p.title}),h('div',{class:'meta'},pill(KINDS[p.kind].ar),pill(p.status==='open'?'مفتوح':p.status==='closed'?'مغلق':'مسودة',p.status==='open'?'ok':'gray'),h('span',{text:ago(p.created_at)}))),
+   can?h('div',{class:'toolbar',style:'margin:0'},h('button',{class:'btn sm',text:'تعديل',onclick:()=>{edit(p);form.scrollIntoView({behavior:'smooth'})}}),
+    h('button',{class:'btn sm',text:p.status==='open'?'إغلاق':'إعادة فتح',onclick:async()=>{const{error}=await sb.from('institution_posts').update({status:p.status==='open'?'closed':'open'}).eq('id',p.id);if(error)return toast(error.message,true);reload()}}),
+    h('button',{class:'btn sm danger',text:'حذف',onclick:async()=>{if(!confirm('حذف المنشور وطلباته؟'))return;const{error}=await sb.from('institution_posts').delete().eq('id',p.id);if(error)return toast(error.message,true);reload()}})):null))});
+ body.append(form,list)}
+
+async function mApps(body,ctx){
+ const{inst}=ctx;
+ const flt=select([['','كل الحالات'],...Object.entries(APP_ST).map(([k,v])=>[k,v[0]])],'');
+ const box=h('div');body.append(h('div',{class:'toolbar'},flt),box);
+ async function load(){
+  box.replaceChildren(h('div',{class:'empty',text:'جارٍ التحميل…'}));
+  let q=sb.from('institution_applications').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false}).limit(100);
+  if(flt.value)q=q.eq('status',flt.value);
+  const{data,error}=await q;if(error)return box.replaceChildren(h('div',{class:'empty',text:error.message}));
+  if(!data.length)return box.replaceChildren(h('div',{class:'empty',text:'لا توجد طلبات.'}));
+  const{data:posts}=await sb.from('institution_posts').select('id,title,kind').in('id',[...new Set(data.map(a=>a.post_id))]);
+  box.replaceChildren(...data.map(a=>{const p=(posts||[]).find(x=>x.id===a.post_id);
+   const resp=area(a.response,{maxlength:'1000',placeholder:'رد على المتقدم (اختياري)'});
+   const fileBox=h('span');
+   if(a.doc_path)signed('institution-applications',a.doc_path).then(u=>{if(u)fileBox.append(h('a',{href:u,target:'_blank',rel:'noopener',text:'📎 الملف المرفق'}))});
+   const set=async s=>{const{error}=await sb.from('institution_applications').update({status:s,response:resp.value.trim()||null}).eq('id',a.id);if(error)return toast(error.message,true);toast('تم');load()};
+   return h('div',{class:'card'},h('div',{class:'meta'},stPill(APP_ST,a.status),p?pill(KINDS[p.kind].ar):null,h('span',{text:ago(a.created_at)})),
+    h('h3',{style:'margin:6px 0',text:a.applicant_name}),h('div',{class:'hint',text:p?'العرض: '+p.title:''}),
+    h('div',{style:'overflow-wrap:anywhere'},'✉️ '+a.contact_email,a.phone?'  📞 '+a.phone:''),a.message?h('div',{class:'box',text:a.message}):null,fileBox,
+    h('div',{style:'margin-top:8px'},resp),
+    a.status==='withdrawn'?null:h('div',{class:'toolbar',style:'margin:8px 0 0'},h('button',{class:'btn sm',text:'قيد المراجعة',onclick:()=>set('reviewing')}),h('button',{class:'btn sm primary',text:'قبول',onclick:()=>set('accepted')}),h('button',{class:'btn sm danger',text:'رفض',onclick:()=>set('rejected')})))}))}
+ flt.onchange=load;load()}
+
+async function mDocs(body,ctx,reload){
+ const{inst}=ctx;
+ const{data}=await sb.from('institution_documents').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false});
+ const list=h('div',{class:'card'},h('h2',{text:'وثائق التوثيق'}),h('div',{class:'hint',text:'سرية: يراها فقط مسؤولو المؤسسة وفريق المراجعة.'}));
+ if(!(data||[]).length)list.append(h('div',{class:'empty',text:'لا توجد وثائق.'}));
+ for(const d of data||[]){const u=await signed('institution-docs',d.storage_path);
+  list.append(h('div',{class:'row'},u?h('a',{href:u,target:'_blank',rel:'noopener',text:'📎 '+DOC_TYPES[d.doc_type]+(d.note?' — '+d.note:'')}):'(تعذر الفتح)',
+   h('button',{class:'btn sm danger',text:'حذف',onclick:async()=>{if(!confirm('حذف الوثيقة؟'))return;await sb.storage.from('institution-docs').remove([d.storage_path]);const{error}=await sb.from('institution_documents').delete().eq('id',d.id);if(error)return toast(error.message,true);reload()}})))}
+ const dt=select(Object.entries(DOC_TYPES),'license'),fi=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,application/pdf'}),note=input('',{maxlength:'200'});
+ const up=h('div',{class:'card form'},h('h2',{text:'رفع وثيقة'}),...field('النوع',dt),...field('الملف (15MB)',fi),...field('ملاحظة (اختياري)',note),
+  h('div',{class:'toolbar',style:'margin-top:12px'},h('button',{class:'btn primary',text:'رفع',onclick:async function(){
+   const f=fi.files[0];if(!f)return toast('اختر ملفاً',true);if(f.size>15*1024*1024)return toast('الملف كبير',true);
+   this.disabled=true;const cf=await shrink(f,3000);const path=`${inst.id}/${crypto.randomUUID()}.${ext(cf)}`;
+   const r=await sb.storage.from('institution-docs').upload(path,cf,{contentType:cf.type});if(r.error){this.disabled=false;return toast(r.error.message,true)}
+   const{error}=await sb.from('institution_documents').insert({institution_id:inst.id,storage_path:path,doc_type:dt.value,note:note.value.trim()||null});
+   if(error){await sb.storage.from('institution-docs').remove([path]);this.disabled=false;return toast(error.message,true)}toast('تم الرفع');reload()}})));
+ body.append(list,up)}
+
+async function mStats(body,ctx){
+ const{inst}=ctx;const c=(t,f)=>{let q=sb.from(t).select('*',{count:'exact',head:true});return f(q).then(r=>r.count||0)};
+ const[mem,req,dep,op,ap,fol,aud]=await Promise.all([
+  c('institution_members',q=>q.eq('institution_id',inst.id).eq('status','active')),
+  c('institution_members',q=>q.eq('institution_id',inst.id).eq('status','requested')),
+  c('institutions',q=>q.eq('parent_id',inst.id)),
+  c('institution_posts',q=>q.eq('institution_id',inst.id).eq('status','open')),
+  c('institution_applications',q=>q.eq('institution_id',inst.id)),
+  sb.rpc('sib_inst_follower_count',{p_inst:inst.id}).then(r=>r.data||0),
+  sb.from('institution_audit').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false}).limit(40).then(r=>r.data||[])]);
+ body.append(h('div',{class:'stats'},stat(mem,'أعضاء'),stat(req,'طلبات انتماء'),stat(dep,'أقسام'),stat(op,'عروض مفتوحة'),stat(ap,'طلبات توظيف/تكوين'),stat(fol,'متابعون')));
+ const log=h('div',{class:'card audit'},h('h2',{text:'سجل النشاط'}));
+ if(!aud.length)log.append(h('div',{class:'empty',text:'لا يوجد نشاط.'}));
+ aud.forEach(a=>log.append(h('div',{class:'row'},h('span',{text:AUDIT_AR[a.action]||a.action}),h('span',{class:'hint',text:ago(a.created_at)}))));
+ body.append(log)}
+
+/* ---------- boot ---------- */
+(async function boot(){
+ try{
+  const{data:{session}}=await sb.auth.getSession();
+  if(session){ME=session.user;
+   const p=await sb.from('profiles').select('*').eq('id',ME.id).maybeSingle();PROFILE=p.data||null;
+   const[a,c]=await Promise.all([sb.rpc('sib_is_admin'),sb.rpc('sib_can_contribute')]);IS_ADMIN=a.data===true;CAN_CREATE=c.data===true}
+  try{window.SIBVerify&&SIBVerify.init&&SIBVerify.init(sb)}catch(e){}
+  await route();
+ }catch(e){app.replaceChildren(h('div',{class:'empty',text:'تعذر التحميل: '+(e.message||e)}))}
+})();
+})();
+</script>
+</body>
+</html>
