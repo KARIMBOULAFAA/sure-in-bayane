@@ -1,0 +1,9 @@
+/* SIB palette: green leads, deep medical blue supports (headings and links), light blue and light gray for surfaces. Light mode only; dark mode keeps its own colors. */
+:root{--sib-green:#126b70;--sib-blue:#17497c;--sib-blue-soft:#dce9f4;--sib-gray:#f1f4f6;--sib-gray-line:#e1e7ec}
+html:not([data-theme=dark]){--line:#e1e7ec}
+html:not([data-theme=dark]) :is(main h1,main h2,main h3,section.view h2,section.view h3,.wrap h1,.wrap h2,.wrap h3,.card h2,.card h3,.hero h2,.hero-stats b,.stat b,.ibar h1,.icard h3,.post h3,.box h3,.panel h2,.panel h3,.group-card h3){color:var(--sib-blue)}
+html:not([data-theme=dark]) :is(.wrap a,section.view a,main a,.panel a):not(.btn):not(.brand):not(.sbx-it):not(.pill){color:var(--sib-blue)}
+html:not([data-theme=dark]) :is(.stat,.box){background:var(--sib-blue-soft);border-color:transparent}
+html:not([data-theme=dark]) :is(.row,.sbx-sep){border-color:var(--sib-gray-line)}
+html:not([data-theme=dark]) .toolbar input,html:not([data-theme=dark]) .form input,html:not([data-theme=dark]) .form select,html:not([data-theme=dark]) .form textarea{border-color:#cdd6de}
+@media(max-width:640px){header.top{gap:8px;padding:0 10px}header.top .brand small{display:none}header.top .brand{font-size:15px;white-space:nowrap}header.top nav{margin-inline-start:4px}header.top nav a{padding:19px 8px;font-size:13px}}
