@@ -1049,6 +1049,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
     addLink("Research groups", "research-groups.html");
     addLink("Clinical cases", "clinical-cases.html");
     addLink("Institutions", "institutions.html");
+    if (user) addLink("My dashboard", "dashboard.html");
     add("Medical Formation", () => go("formation"));
     const moreBtn = el("button", { type: "button", className: "more-btn", textContent: "More" });
     moreBtn.setAttribute("aria-expanded", "false");

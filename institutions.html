@@ -103,6 +103,7 @@ html[data-theme=dark] .banner.bad{background:#3d1f1f;color:#f2a9a9}
     <a href="research-groups.html">المجتمع العلمي</a>
     <a href="clinical-cases.html">الحالات السريرية</a>
     <a href="institutions.html" class="on">المؤسسات</a>
+    <a href="dashboard.html">لوحتي</a>
   </nav>
 </header>
 <main class="wrap" id="app"><div class="empty">جارٍ التحميل…</div></main>
@@ -159,14 +160,14 @@ function canKind(role,k){const a=KIND_BY_ROLE[role];return a==='*'||(Array.isArr
 
 const $=(s,r=document)=>r.querySelector(s);
 const app=$('#app');
-let ME=null,IS_ADMIN=false,CAN_CREATE=false,PROFILE=null;
+let ME=null,IS_ADMIN=false,CAN_CREATE=false,PROFILE=null;let SAVED=new Set();
 
 /* ---------- helpers ---------- */
 function h(tag,attrs,...kids){const e=document.createElement(tag);
  for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;
   if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
  for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(k))}return e}
-function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4200)}
+function toast(msg,err){msg=String(msg).replace(/^[\s\S]*PII_BLOCKED:\s*/,'');const t=$('#toast');t.textContent=msg;t.className=err?'err':'';t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4200)}
 function dateAr(d){return new Date(d).toLocaleDateString('ar-MA',{year:'numeric',month:'long',day:'numeric'})}
 function ago(d){const s=Math.max(1,(Date.now()-new Date(d))/1000);if(s<3600)return'منذ '+Math.ceil(s/60)+' دقيقة';if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';if(s<2592000)return'منذ '+Math.floor(s/86400)+' يوم';return dateAr(d)}
 function pill(text,cls){return h('span',{class:'pill'+(cls?' '+cls:''),text})}
@@ -347,7 +348,7 @@ async function showPublic(ctx,tab){
  let members=[],following=false,myApps={};
  if(ME){const m=await sb.rpc('sib_inst_members',{p_inst:inst.id,p_include_children:true});members=(m.data||[]).filter(x=>x.status==='active');
   const f=await sb.from('institution_follows').select('user_id').eq('institution_id',inst.id).eq('user_id',ME.id).maybeSingle();following=!!f.data;
-  const ids=(posts||[]).map(p=>p.id);if(ids.length){const a=await sb.from('institution_applications').select('post_id,status').eq('applicant_id',ME.id).in('post_id',ids);(a.data||[]).forEach(x=>myApps[x.post_id]=x.status)}}
+  const ids=(posts||[]).map(p=>p.id);if(ids.length){const a=await sb.from('institution_applications').select('post_id,status').eq('applicant_id',ME.id).in('post_id',ids);(a.data||[]).forEach(x=>myApps[x.post_id]=x.status);const sv=await sb.from('institution_post_saves').select('post_id').eq('user_id',ME.id).in('post_id',ids);SAVED=new Set((sv.data||[]).map(x=>x.post_id))}}
  const openPosts=(posts||[]).filter(p=>p.status==='open'&&['job','training','internship','admission'].includes(p.kind));
  const root=h('div');
  root.append(crumbs(parent?[{t:'المؤسسات',href:'institutions.html'},{t:parent.name,href:'?id='+parent.id},{t:inst.name}]:[{t:'المؤسسات',href:'institutions.html'},{t:inst.name}]));
@@ -372,7 +373,7 @@ async function showPublic(ctx,tab){
   h('h1',{},inst.name,' ',inst.status==='verified'?h('span',{class:'pill ok',title:'تمت مراجعة وثائق المؤسسة من طرف SIB',text:'✓ موثقة'}):null),
   h('div',{class:'meta'},pill(typeLabel(inst,parent)),inst.city?h('span',{text:'📍 '+inst.city}):null),inst.tagline?h('div',{class:'hint',text:inst.tagline}):null),actions)));
  root.append(h('div',{class:'stats'},
-  stat(members.length||'—','أعضاء وأطباء'),stat((depts||[]).length,inst.parent_id?'—':(TYPES[inst.type].dept)+'ات'),stat(openPosts.length,'عروض مفتوحة'),stat(fc.data||0,'متابعون')));
+  stat(members.length||'—','أعضاء وأطباء'),stat((depts||[]).length,inst.parent_id?'—':'الأقسام'),stat(openPosts.length,'عروض مفتوحة'),stat(fc.data||0,'متابعون')));
  const TABS=[['overview','نظرة عامة'],...(inst.parent_id?[]:[['depts','الأقسام']]),['staff','الأطباء والطاقم'],['offers','التوظيف والتكوين'],['news','الأخبار والأنشطة'],['research','البحث والشراكات']];
  const tabs=h('div',{class:'tabs'},...TABS.map(([k,t])=>h('button',{class:tab===k?'on':'',text:t,onclick:()=>go({id:inst.id,tab:k})})));
  root.append(tabs);
@@ -410,6 +411,7 @@ function postCard(p,inst,myStatus){
    p.starts_at?h('span',{text:'📅 '+dateAr(p.starts_at)}):null,p.deadline?h('span',{text:'⏳ آخر أجل: '+dateAr(p.deadline)}):null,h('span',{text:ago(p.created_at)})),
   h('h3',{text:p.title}),p.body?h('div',{class:'body',text:p.body}):null);
  const act=h('div',{class:'toolbar',style:'margin:0'});
+ if(ME&&k.apply&&open){let sv=SAVED.has(p.id);const b=h('button',{class:'btn sm',text:sv?'★ محفوظ':'☆ حفظ'});b.onclick=async()=>{if(sv)await sb.from('institution_post_saves').delete().eq('post_id',p.id).eq('user_id',ME.id);else{const{error}=await sb.from('institution_post_saves').insert({post_id:p.id});if(error)return toast(error.message,true);SAVED.add(p.id)}sv=!sv;if(!sv)SAVED.delete(p.id);b.textContent=sv?'★ محفوظ':'☆ حفظ'};act.append(b)}
  if(p.link)act.append(h('a',{class:'btn sm',href:p.link,target:'_blank',rel:'noopener noreferrer',text:'رابط خارجي ↗'}));
  if(k.apply&&open){
   if(myStatus)act.append(h('span',{},'طلبك: ',stPill(APP_ST,myStatus)));
@@ -419,7 +421,8 @@ function postCard(p,inst,myStatus){
 function applyModal(p,inst){
  const name=input((PROFILE&&(PROFILE.full_name||''))||'',{maxlength:'120'}),email=input(ME.email||'',{type:'email',dir:'ltr'}),phone=input('',{maxlength:'40',dir:'ltr'}),
   msg=area('',{maxlength:'2000',placeholder:'رسالة قصيرة (اختياري)'}),file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,application/pdf'}),
-  consent=h('input',{type:'checkbox'});
+  consent=h('input',{type:'checkbox'}),share=h('input',{type:'checkbox'}),shareHint=h('div',{class:'hint'});
+ sb.from('pro_profiles').select('user_id').eq('user_id',ME.id).maybeSingle().then(r=>{if(!r.data){share.disabled=true;shareHint.append('ما عندكش ملف مهني بعد. ',h('a',{href:'dashboard.html?tab=cv',text:'أنشئه من لوحتك'}))}else share.checked=true});
  const m=h('div',{class:'modal'});
  const close=()=>m.remove();
  const send=h('button',{class:'btn primary',text:'إرسال الطلب',onclick:async function(){
@@ -431,12 +434,13 @@ function applyModal(p,inst){
   let path=null;
   if(f){const cf=await shrink(f,2600);path=`${ME.id}/${p.id}/${crypto.randomUUID()}.${ext(cf)}`;
    const up=await sb.storage.from('institution-applications').upload(path,cf,{contentType:cf.type});if(up.error){this.disabled=false;this.textContent='إرسال الطلب';return toast('تعذر رفع الملف: '+up.error.message,true)}}
-  const{error}=await sb.from('institution_applications').insert({post_id:p.id,applicant_name:name.value.trim(),contact_email:email.value.trim(),phone:phone.value.trim()||null,message:msg.value.trim()||null,doc_path:path,consent:true});
+  const{error}=await sb.from('institution_applications').insert({post_id:p.id,applicant_name:name.value.trim(),contact_email:email.value.trim(),phone:phone.value.trim()||null,message:msg.value.trim()||null,doc_path:path,consent:true,profile_shared:share.checked&&!share.disabled});
   if(error){if(path)await sb.storage.from('institution-applications').remove([path]);this.disabled=false;this.textContent='إرسال الطلب';return toast(error.message.includes('duplicate')?'سبق وقدمتي طلباً لهاد العرض':'تعذر الإرسال: '+error.message,true)}
   close();toast('تم إرسال طلبك. تقدر تتبع حالتو من «طلباتي».');showInst(inst.id,'offers')}});
  m.append(h('div',{class:'card form'},h('h2',{text:p.title}),h('div',{class:'hint',text:'سيصل طلبك إلى '+inst.name+' فقط.'}),
   ...field('الاسم الكامل',name),...field('البريد الإلكتروني',email),...field('الهاتف (اختياري)',phone),...field('رسالة',msg),
   ...field('ملف مرفق (CV، شهادة…) — اختياري',file,'JPG أو PNG أو PDF، 10MB كحد أقصى'),
+  h('label',{style:'display:flex;gap:8px;align-items:center;font-weight:400;margin-top:12px'},share,'شارك ملفي المهني (CV) مع هاد المؤسسة'),shareHint,
   h('label',{style:'display:flex;gap:8px;align-items:flex-start;font-weight:400'},consent,'أوافق على مشاركة هاته المعلومات والملف مع هاد المؤسسة فقط، لغرض دراسة طلبي. أؤكد أن عمري 18 سنة أو أكثر، أو أن وليّ أمري موافق. يمكنني سحب طلبي وحذف ملفاتي في أي وقت من «طلباتي».'),
   h('div',{class:'toolbar',style:'margin-top:14px'},h('button',{class:'btn',text:'إلغاء',onclick:close}),send)));
  m.addEventListener('click',e=>{if(e.target===m)close()});document.body.append(m)}
@@ -451,8 +455,9 @@ async function showManage(ctx,tab){
  if(inst.status==='pending')root.append(h('div',{class:'banner warn',text:'الطلب قيد المراجعة. أرفق وثائق التوثيق إن لم تفعل، وستصبح الصفحة ظاهرة بعد قبولها.'}));
  if(inst.status==='rejected')root.append(h('div',{class:'banner bad',text:'تم رفض الطلب: '+(inst.reject_reason||'')}));
  if(inst.status==='suspended')root.append(h('div',{class:'banner bad',text:'الصفحة معلّقة من طرف الإدارة: '+(inst.reject_reason||'')}));
- const T=isManage?[['info','المعلومات'],...(inst.parent_id?[]:[['depts','الأقسام']]),['members','الأعضاء والصلاحيات'],['posts','المنشورات والعروض'],['apps','الطلبات'],...(inst.parent_id?[]:[['docs','التوثيق']]),['stats','الإحصائيات والسجل']]
-  :[['posts','المنشورات والعروض'],['apps','الطلبات']];
+ const canCert=['owner','director','training'].includes(role);
+ const T=isManage?[['info','المعلومات'],...(inst.parent_id?[]:[['depts','الأقسام']]),['members','الأعضاء والصلاحيات'],['posts','المنشورات والعروض'],['apps','الطلبات'],['cands','بحث الأطباء'],['certs','الشهادات'],...(inst.parent_id?[]:[['docs','التوثيق']]),['stats','الإحصائيات والسجل']]
+  :[['posts','المنشورات والعروض'],['apps','الطلبات'],['cands','بحث الأطباء'],...(canCert?[['certs','الشهادات']]:[])];
  if(!T.some(x=>x[0]===tab))tab=T[0][0];
  root.append(h('div',{class:'tabs'},...T.map(([k,t])=>h('button',{class:tab===k?'on':'',text:t,onclick:()=>go({id:inst.id,manage:1,tab:k})}))));
  const body=h('div');root.append(body);app.replaceChildren(root);
@@ -462,6 +467,8 @@ async function showManage(ctx,tab){
  else if(tab==='members')await mMembers(body,ctx,reload);
  else if(tab==='posts')await mPosts(body,ctx,reload);
  else if(tab==='apps')await mApps(body,ctx);
+ else if(tab==='cands')await mCands(body,ctx,reload);
+ else if(tab==='certs')await mCerts(body,ctx,reload);
  else if(tab==='docs')await mDocs(body,ctx,reload);
  else if(tab==='stats')await mStats(body,ctx)}
 
@@ -589,10 +596,79 @@ async function mApps(body,ctx){
    const set=async s=>{const{error}=await sb.from('institution_applications').update({status:s,response:resp.value.trim()||null}).eq('id',a.id);if(error)return toast(error.message,true);toast('تم');load()};
    return h('div',{class:'card'},h('div',{class:'meta'},stPill(APP_ST,a.status),p?pill(KINDS[p.kind].ar):null,h('span',{text:ago(a.created_at)})),
     h('h3',{style:'margin:6px 0',text:a.applicant_name}),h('div',{class:'hint',text:p?'العرض: '+p.title:''}),
-    h('div',{style:'overflow-wrap:anywhere'},'✉️ '+a.contact_email,a.phone?'  📞 '+a.phone:''),a.message?h('div',{class:'box',text:a.message}):null,fileBox,
+    h('div',{style:'overflow-wrap:anywhere'},'✉️ '+a.contact_email,a.phone?'  📞 '+a.phone:''),a.message?h('div',{class:'box',text:a.message}):null,fileBox,a.profile_shared?h('button',{class:'btn sm soft',text:'👤 عرض الملف المهني',onclick:()=>viewPro(a.applicant_id,a.applicant_name)}):h('div',{class:'hint',text:'لم يشارك ملفه المهني'}),
     h('div',{style:'margin-top:8px'},resp),
     a.status==='withdrawn'?null:h('div',{class:'toolbar',style:'margin:8px 0 0'},h('button',{class:'btn sm',text:'قيد المراجعة',onclick:()=>set('reviewing')}),h('button',{class:'btn sm primary',text:'قبول',onclick:()=>set('accepted')}),h('button',{class:'btn sm danger',text:'رفض',onclick:()=>set('rejected')})))}))}
  flt.onchange=load;load()}
+
+async function viewPro(uid,name){
+ const[p,e,pr]=await Promise.all([sb.from('pro_profiles').select('*').eq('user_id',uid).maybeSingle(),sb.from('pro_entries').select('*').eq('user_id',uid).order('start_year',{ascending:false,nullsFirst:false}),sb.from('profiles').select('full_name,specialty,city,avatar_url,username').eq('id',uid).maybeSingle()]);
+ const m=h('div',{class:'modal'});const close=()=>m.remove();
+ const c=h('div',{class:'card'});
+ if(!p.data&&!(e.data||[]).length)c.append(h('h2',{text:name||'طبيب'}),h('div',{class:'empty',text:'لا يوجد ملف مهني متاح.'}));
+ else{const d=p.data||{},pf=pr.data||{};
+  c.append(h('div',{class:'person'},avatar(pf.avatar_url,pf.full_name||name),h('div',{},h('h2',{style:'margin:0'},pf.full_name||name||'طبيب',' ',h('span',{'data-sib-verify':uid})),h('div',{class:'hint',text:[pf.specialty,pf.city].filter(Boolean).join(' • ')}))),
+   d.headline?h('p',{style:'font-weight:600',text:d.headline}):null,d.about?h('p',{style:'white-space:pre-wrap',text:d.about}):null,
+   (d.languages||[]).length?h('div',{},h('b',{text:'اللغات: '}),(d.languages||[]).join('، ')):null,
+   (d.skills||[]).length?h('div',{style:'margin:6px 0'},...(d.skills||[]).map(x=>h('span',{class:'pill',style:'margin:2px',text:x}))):null);
+  const K={work:'الخبرة المهنية',education:'التكوين الأكاديمي',training:'دورات وتكوين',membership:'العضويات'};
+  for(const k of Object.keys(K)){const L=(e.data||[]).filter(x=>x.kind===k);if(!L.length)continue;c.append(h('h3',{style:'margin:14px 0 4px;font-size:15px;color:var(--navy)',text:K[k]}));
+   L.forEach(x=>c.append(h('div',{style:'margin:6px 0'},h('b',{text:x.title}),h('div',{class:'hint',text:[x.org,(x.start_year||'')+(x.start_year||x.end_year?' – ':'')+(x.end_year||(x.start_year?'اليوم':''))].filter(Boolean).join(' • ')}),x.description?h('div',{style:'font-size:14px',text:x.description}):null)))}
+  decorate(c)}
+ c.append(h('div',{class:'toolbar',style:'margin-top:14px'},h('button',{class:'btn',text:'إغلاق',onclick:close})));
+ m.append(c);m.addEventListener('click',ev=>{if(ev.target===m)close()});document.body.append(m);decorate(m)}
+
+async function mCands(body,ctx,reload){
+ const{inst,role}=ctx;
+ const q=input('',{placeholder:'اسم أو عنوان مهني'}),sp=input('',{placeholder:'التخصص'}),ct=input('',{placeholder:'المدينة'}),res=h('div');
+ const{data:posts}=await sb.from('institution_posts').select('id,title,kind').eq('institution_id',inst.id).eq('status','open').in('kind',['job','training','internship','admission','research','partnership']);
+ const myPosts=(posts||[]).filter(p=>canKind(role,p.kind));
+ async function search(){res.replaceChildren(h('div',{class:'empty',text:'جارٍ البحث…'}));
+  const{data,error}=await sb.rpc('sib_search_candidates',{p_q:q.value.trim()||null,p_specialty:sp.value.trim()||null,p_city:ct.value.trim()||null});
+  if(error)return res.replaceChildren(h('div',{class:'empty',text:error.message}));
+  if(!data.length)return res.replaceChildren(h('div',{class:'empty',text:'لا توجد نتائج. يظهر هنا فقط الأطباء اللي سمحو بالظهور للمؤسسات.'}));
+  res.replaceChildren(...data.map(c=>h('div',{class:'card person',style:'justify-content:space-between;flex-wrap:wrap'},h('div',{class:'person'},avatar(c.avatar_url,c.full_name),h('div',{},h('b',{text:c.full_name}),' ',h('span',{'data-sib-verify':c.id}),
+    h('div',{class:'hint',text:[c.specialty,c.city].filter(Boolean).join(' • ')}),c.headline?h('div',{style:'font-size:14px',text:c.headline}):null,c.open_to_work?pill('كيبحث عن فرصة','ok'):null)),
+   h('div',{class:'toolbar',style:'margin:0'},h('button',{class:'btn sm',text:'الملف المهني',onclick:()=>viewPro(c.id,c.full_name)}),h('button',{class:'btn sm primary',text:'دعوة للترشح',onclick:()=>invite(c)})))));decorate(res)}
+ function invite(c){
+  const ps=select([['','دعوة عامة للمؤسسة'],...myPosts.map(p=>[p.id,KINDS[p.kind].ar+': '+p.title])],''),msg=area('',{maxlength:'500',placeholder:'رسالة قصيرة (بلا أرقام هاتف)'});
+  const m=h('div',{class:'modal'});const close=()=>m.remove();
+  m.append(h('div',{class:'card form'},h('h2',{text:'دعوة '+c.full_name}),...field('العرض',ps),...field('الرسالة',msg),
+   h('div',{class:'toolbar',style:'margin-top:12px'},h('button',{class:'btn',text:'إلغاء',onclick:close}),h('button',{class:'btn primary',text:'إرسال الدعوة',onclick:async function(){
+    this.disabled=true;const{error}=await sb.from('institution_invitations').insert({institution_id:inst.id,user_id:c.id,post_id:ps.value||null,message:msg.value.trim()||null});
+    if(error){this.disabled=false;return toast(error.message.includes('duplicate')?'سبق ودعيتي هاد الطبيب':error.message,true)}close();toast('تم إرسال الدعوة');reload()}}))));
+  m.addEventListener('click',e=>{if(e.target===m)close()});document.body.append(m)}
+ const bar=h('div',{class:'card form'},h('h2',{text:'البحث عن أطباء'}),h('div',{class:'hint',text:'كتظهر هنا غير ملفات الأطباء اللي وافقو على الظهور للمؤسسات. ما كتبانش بياناتهم الشخصية (بريد وهاتف). احترم خصوصيتهم وما تستعملش الدعوات للمراسلات الإشهارية (30 دعوة كحد أقصى فـ اليوم).'}),
+  h('div',{class:'grid2'},h('div',{},...field('الاسم',q)),h('div',{},...field('التخصص',sp))),...field('المدينة',ct),h('div',{class:'toolbar',style:'margin-top:12px'},h('button',{class:'btn primary',text:'بحث',onclick:search})));
+ const{data:inv}=await sb.from('institution_invitations').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false}).limit(30);
+ const names={};if((inv||[]).length){const{data:pf}=await sb.from('profiles').select('id,full_name').in('id',inv.map(i=>i.user_id));(pf||[]).forEach(x=>names[x.id]=x.full_name)}
+ const IS={sent:['أُرسلت','warn'],seen:['شوهدت','gray'],accepted:['مهتم','ok'],declined:['غير مهتم','bad']};
+ const sent=h('div',{class:'card'},h('h2',{text:'الدعوات المرسلة'}));
+ if(!(inv||[]).length)sent.append(h('div',{class:'empty',text:'لا توجد دعوات.'}));
+ (inv||[]).forEach(i=>sent.append(h('div',{class:'row'},h('div',{},h('b',{text:names[i.user_id]||'طبيب'}),h('div',{class:'meta'},stPill(IS,i.status),h('span',{text:ago(i.created_at)}))),
+  h('button',{class:'btn sm danger',text:'إلغاء',onclick:async()=>{await sb.from('institution_invitations').delete().eq('id',i.id);reload()}}))));
+ body.append(bar,res,sent)}
+
+async function mCerts(body,ctx,reload){
+ const{inst,role}=ctx;
+ if(!['owner','director','training'].includes(role))return body.append(h('div',{class:'empty',text:'إصدار الشهادات للمالك والمدير ومسؤول التدريب فقط.'}));
+ const CK={participation:'شهادة مشاركة',training:'شهادة تكوين',internship:'شهادة تدريب',research:'شهادة بحث',conference:'شهادة مؤتمر'};
+ let picked=null;const sel=h('div',{class:'hint',text:'لم يتم اختيار أحد'});
+ const q=input('',{placeholder:'ابحث بالاسم'}),res=h('div'),kind=select(Object.entries(CK),'participation'),ti=input('',{maxlength:'160',placeholder:'مثال: ورشة الإنعاش القلبي الرئوي'}),hr=input('',{type:'number',min:'1',max:'2000',placeholder:'عدد الساعات (اختياري)'});
+ let tm;q.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{res.replaceChildren();if(q.value.trim().length<2)return;const{data}=await sb.rpc('sib_find_members',{q:q.value.trim()});
+  (data||[]).forEach(p=>res.append(h('div',{class:'row'},h('div',{class:'person'},avatar(p.avatar_url,p.full_name),h('b',{text:p.full_name||p.username})),h('button',{class:'btn sm',text:'اختيار',onclick:()=>{picked=p;sel.textContent='المستلم: '+(p.full_name||p.username);sel.style.fontWeight='700';res.replaceChildren()}}))))},300)};
+ const form=h('div',{class:'card form'},h('h2',{text:'إصدار شهادة'}),h('div',{class:'hint',text:'تُسلَّم فقط لعضو فـ المؤسسة، أو متقدم تم قبوله، أو طبيب قبل دعوة. كل شهادة عندها رمز تحقق عمومي. تثبت المشاركة أو التكوين فقط، وليست ترخيصاً طبياً.'}),
+  ...field('المستلم',q),res,sel,...field('النوع',kind),...field('العنوان',ti),...field('الساعات',hr),
+  h('div',{class:'toolbar',style:'margin-top:12px'},h('button',{class:'btn primary',text:'إصدار الشهادة',onclick:async()=>{
+   if(!picked)return toast('اختر المستلم',true);if(ti.value.trim().length<3)return toast('دخل العنوان',true);
+   const{error}=await sb.from('institution_certificates').insert({institution_id:inst.id,user_id:picked.id,title:ti.value.trim(),kind:kind.value,hours:hr.value?+hr.value:null});
+   if(error)return toast(error.message.includes('no relation')?'هاد الشخص ما عندو حتى علاقة مع المؤسسة (عضو، متقدم مقبول أو دعوة مقبولة).':error.message,true);toast('تم إصدار الشهادة');reload()}})));
+ const{data}=await sb.from('institution_certificates').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false}).limit(50);
+ const list=h('div',{class:'card'},h('h2',{text:'الشهادات الصادرة'}));
+ if(!(data||[]).length)list.append(h('div',{class:'empty',text:'لا توجد شهادات.'}));
+ (data||[]).forEach(c=>list.append(h('div',{class:'row'},h('div',{},h('b',{text:c.recipient_name}),h('div',{class:'meta'},pill(CK[c.kind]),c.revoked_at?pill('ملغاة','bad'):null,h('span',{dir:'ltr',text:c.code})),h('div',{class:'hint',text:c.title})),
+  c.revoked_at?null:h('button',{class:'btn sm danger',text:'إلغاء الشهادة',onclick:async()=>{if(!confirm('إلغاء هاد الشهادة؟ غادي تبان كملغاة فـ التحقق.'))return;const{error}=await sb.from('institution_certificates').update({revoked_at:new Date().toISOString()}).eq('id',c.id);if(error)return toast(error.message,true);reload()}}))));
+ body.append(form,list)}
 
 async function mDocs(body,ctx,reload){
  const{inst}=ctx;
