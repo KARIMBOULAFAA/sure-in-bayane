@@ -967,7 +967,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
   );
   if (window.SIBVerify) SIBVerify.init(sb, { lang: 'en', makeAvatar: (u, n, s) => avatar(u, n, s), onOpenAuthor: (id) => openAuthor(id) });
   if (window.SIBProf) SIBProf.attach(document.getElementById('p-spec'), { lang: (document.documentElement.lang || 'en').slice(0, 2) });
-  if (window.SIBSidebar) SIBSidebar.init({ go: (v) => go(v), user: () => !!user, isAdmin: () => isAdmin, active: () => { const e = document.querySelector(".view.on"); return e ? e.id.replace("v-", "") : "home"; } });
+  if (window.SIBSidebar) SIBSidebar.init({ noButton: true, go: (v) => go(v), user: () => !!user, isAdmin: () => isAdmin, active: () => { const e = document.querySelector(".view.on"); return e ? e.id.replace("v-", "") : "home"; } });
   if (window.SIBSettings) SIBSettings.init(sb, { openProfile: () => go("profile"), openInbox: () => go("inbox"), openAbout: () => go("about"), getMe: () => me, isAdmin: () => isAdmin, openCerts: () => go("certificates"), openAdmin: () => go("admin"), openCertAdmin: () => go("cert-admin"), afterSignOut: () => show("home") });
   if (window.SIBSub) SIBSub.init(sb, { lang: (document.documentElement.lang || 'ar').slice(0, 2) });
   const $ = (id) => document.getElementById(id);

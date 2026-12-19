@@ -182,7 +182,7 @@
   function init(o) {
     opts = o || {};
     if (opts.button) attach(opts.button);
-    else {
+    else if (!opts.noButton) {
       var hd = d.querySelector('header.top') || d.querySelector('header');
       if (hd) { var b = d.createElement('button'); b.type = 'button'; b.className = 'sbx-btn'; b.setAttribute('aria-label', 'القائمة'); b.innerHTML = '&#9776;'; hd.insertBefore(b, hd.firstChild); attach(b); }
     }
