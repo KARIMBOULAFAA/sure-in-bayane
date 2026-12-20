@@ -202,10 +202,10 @@ function render(){
  app.replaceChildren(crumbs());
  if(!ME){app.append(h('div',{class:'card'},h('h2',{text:'تكوين SIB'}),h('p',{text:'تكوين أكاديمي منظم: اختبار تحديد المستوى، تقرير، خطة شخصية، دروس، اختبارات وشهادة إتمام. سجّل الدخول للبدء.'}),h('a',{class:'btn primary',href:'index.html',text:'تسجيل الدخول'})));return}
  if(!ST){return renderRegister()}
- const tabs=[['home','رحلتي'],['fees','الرسوم'],['level','مستواي وخطتي'],['lessons','الدروس'],['schedule','الجدول'],['exams','الامتحانات'],['cert','الشهادة']];
+ const tabs=[['home','رحلتي'],['fees','الرسوم'],['intern','التدريب'],['level','مستواي وخطتي'],['lessons','الدروس'],['schedule','الجدول'],['exams','الامتحانات'],['cert','الشهادة']];
  if(IS_ADMIN)tabs.push(['admin','الإدارة']);
  app.append(h('div',{class:'tabs'},tabs.map(([k,t])=>h('button',{class:TAB===k?'on':'',text:t,onclick:()=>{TAB=k;render()}}))));
- ({home:tHome,fees:tFees,level:tLevel,lessons:tLessons,schedule:tSchedule,exams:tExams,cert:tCert,admin:tAdmin}[TAB]||tHome)();
+ ({home:tHome,fees:tFees,intern:tIntern,level:tLevel,lessons:tLessons,schedule:tSchedule,exams:tExams,cert:tCert,admin:tAdmin}[TAB]||tHome)();
 }
 
 function renderRegister(){
@@ -425,6 +425,40 @@ async function tFees(){
  box.append(h('div',{class:'disc',text:'الدفع كيتم خارج الموقع، والإدارة هي اللي كتأكد التفعيل. الدروس مفتوحة، والاختبارات والشهادة كتحتاج حساباً مفعلاً.'}));
 }
 
+const IST={requested:['قيد الدراسة من المستشفى','warn'],accepted:['مقبول','ok'],rejected:['مرفوض','bad'],cancelled:['ملغى','gray'],completed:['منتهي','ok']};
+async function tIntern(){
+ const box=h('div');app.append(box);
+ if(!CERT){box.append(h('div',{class:'card'},h('h2',{text:'التدريب فـ مستشفى'}),h('p',{text:'يفتح التدريب بعد إتمام التكوين وإصدار شهادة الإتمام.'}),h('button',{class:'btn soft',text:'شروط الشهادة',onclick:()=>{TAB='cert';render()}})));return}
+ const[ls,pt,st]=await Promise.all([sb.from('fm_internships').select('*, institutions(name,city)').eq('user_id',ME.id).order('created_at',{ascending:false}),sb.rpc('fm_partner_list'),sb.from('fm_internship_settings').select('*').eq('id',1).maybeSingle()]);
+ const mine=ls.data||[];const partners=pt.data||[];const set=st.data||{};
+ const active=mine.find(x=>x.status==='requested'||x.status==='accepted');
+ if(set.note)box.append(h('div',{class:'box',style:'white-space:pre-wrap',text:set.note}));
+ mine.forEach(r=>{
+  const c=h('div',{class:'card'},h('div',{class:'row',style:'border:0;padding:0'},h('b',{text:(r.institutions&&r.institutions.name)||'مستشفى'}),stPill(IST,r.status)),
+   h('div',{class:'meta'},r.institutions&&r.institutions.city?h('span',{text:r.institutions.city}):null,r.specialty?h('span',{text:r.specialty}):null,r.start_date?h('span',{text:'من '+r.start_date+' إلى '+(r.end_date||'—')}):null),
+   r.hospital_note?h('div',{class:'box',text:'ملاحظة المستشفى: '+r.hospital_note}):null);
+  if(+r.fee_mad>0&&r.status!=='rejected'&&r.status!=='cancelled'){
+   c.append(h('div',{class:'row'},h('span',{text:'رسوم التدريب: '+r.fee_mad+' MAD'}),h('span',{class:'pill '+(r.fee_status==='confirmed'?'ok':r.fee_status==='pending'?'warn':'bad'),text:r.fee_status==='confirmed'?'مؤكد':r.fee_status==='pending'?'قيد التأكيد':'غير مدفوع'})));
+   if(r.fee_status==='unpaid'){const ref=input('',{placeholder:'مرجع الدفع / رقم التحويل',maxlength:200});
+    c.append(ref,h('p',{},h('button',{class:'btn sm primary',text:'أرسل مرجع الدفع',onclick:async()=>{if(ref.value.trim().length<3)return toast('أدخل المرجع',true);
+     const{error}=await sb.from('fm_internships').update({fee_status:'pending',fee_reference:ref.value.trim()}).eq('id',r.id);if(error)return toast(errMsg(error),true);toast('تم الإرسال');render()}})))}}
+  if(r.status==='requested'||r.status==='accepted')c.append(h('p',{},h('button',{class:'btn sm danger',text:'إلغاء الطلب',onclick:async()=>{if(!confirm('إلغاء الطلب؟'))return;const{error}=await sb.from('fm_internships').update({status:'cancelled'}).eq('id',r.id);if(error)return toast(errMsg(error),true);render()}})));
+  box.append(c)});
+ if(active)return;
+ const hs=select(partners.map(p=>[p.institution_id,p.name+(p.city?' — '+p.city:'')+(+p.price_mad>0?' ('+p.price_mad+' MAD)':'')]),partners[0]&&partners[0].institution_id);
+ const sp=input('',{placeholder:'التخصص المطلوب (اختياري)',maxlength:120}),ds=input('',{type:'date'}),ms=area('',{maxlength:1000,placeholder:'رسالة قصيرة للمستشفى (بدون معلومات مرضى)'});
+ const form=h('div',{class:'card form'},h('h2',{text:'طلب تدريب جديد'}));
+ if(!partners.length){form.append(h('div',{class:'empty',text:'لا توجد مستشفيات شريكة حالياً. ستظهر هنا حين تُضاف.'}));box.append(form);return}
+ const ok=h('input',{type:'checkbox'});
+ form.append(...field('المستشفى (مصحات خاصة شريكة)',hs),...field('التخصص',sp),...field('بداية مفضلة',ds),...field('رسالة',ms),
+  h('label',{style:'display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px'},ok,'أوافق على مشاركة نتائجي الأكاديمية فـ تكوين SIB مع هذا المستشفى لدراسة طلبي.'),
+  h('p',{},h('button',{class:'btn primary',text:'إرسال الطلب',onclick:async()=>{if(!ok.checked)return toast('وافق على المشاركة أولاً',true);
+   const{error}=await sb.from('fm_internships').insert({institution_id:hs.value,specialty:sp.value.trim()||null,preferred_start:ds.value||null,message:ms.value.trim()||null});
+   if(error)return toast(/CERT_REQUIRED/.test(error.message)?'خاصك شهادة الإتمام':/NOT_PARTNER/.test(error.message)?'هذا المستشفى غير شريك':errMsg(error),true);toast('تم إرسال الطلب');render()}})));
+ box.append(form);
+}
+function stPill(map,k){const x=map[k]||[k,''];return h('span',{class:'pill'+(x[1]?' '+x[1]:''),text:x[0]})}
+
 /* ---------- admin ---------- */
 async function tAdmin(){
  const box=h('div');app.append(box);
@@ -441,6 +475,7 @@ async function tAdmin(){
  if(!(s.hard||[]).length)hd.append(h('div',{class:'hint',text:'تظهر بعد 3 محاولات على الأقل لكل سؤال.'}));
  box.append(hd);
  await adminFees(box);
+ await adminIntern(box);
  await adminContent(box);
 }
 
@@ -456,6 +491,37 @@ async function adminFees(box){
   h('span',{},h('button',{class:'btn sm primary',text:'تأكيد',onclick:async()=>{await sb.from('fm_payments').update({status:'confirmed'}).eq('id',x.id);render()}})," ",h('button',{class:'btn sm danger',text:'رفض',onclick:async()=>{await sb.from('fm_payments').update({status:'rejected'}).eq('id',x.id);render()}})))));
  if(!(pp.data||[]).length)pc.append(h('div',{class:'hint',text:'لا طلبات.'}));
  box.append(pc);
+}
+
+async function adminIntern(box){
+ const[st,ph,ins,iv]=await Promise.all([sb.from('fm_internship_settings').select('*').eq('id',1).maybeSingle(),sb.from('fm_partner_hospitals').select('*, institutions(name,city)'),
+  sb.from('institutions').select('id,name,city,type').eq('status','verified').in('type',['hospital','specialty_center']),
+  sb.from('fm_internships').select('*, institutions(name)').order('created_at',{ascending:false}).limit(60)]);
+ const set=st.data||{fee_mad:0,duration_days:30};
+ const c=h('div',{class:'card form'},h('h2',{text:'إعدادات التدريب'}));
+ const fee=input(set.fee_mad,{type:'number',min:0,step:'0.01'}),dur=input(set.duration_days,{type:'number',min:1,max:365}),note=area(set.note||'',{placeholder:'شروط ومعلومات التدريب للطلبة'});
+ c.append(h('div',{class:'grid2'},h('div',{},...field('رسوم التدريب الافتراضية (MAD)',fee)),h('div',{},...field('المدة (أيام)',dur))),...field('ملاحظة للطلبة',note),
+  h('p',{},h('button',{class:'btn soft',text:'حفظ',onclick:async()=>{const{error}=await sb.from('fm_internship_settings').update({fee_mad:Math.max(0,+fee.value||0),duration_days:Math.max(1,Math.min(365,+dur.value||30)),note:note.value.trim()||null,updated_at:new Date().toISOString()}).eq('id',1);toast(error?errMsg(error):'تم الحفظ',!!error)}})));
+ box.append(c);
+ const pc=h('div',{class:'card form'},h('h2',{text:'المستشفيات الشريكة (خاصة فقط)'}));
+ (ph.data||[]).forEach(p=>{const pr=input(p.price_mad==null?'':p.price_mad,{type:'number',min:0,step:'0.01',placeholder:'سعر الطالب'}),po=input(p.payout_mad==null?'':p.payout_mad,{type:'number',min:0,step:'0.01',placeholder:'ما ندفعه للمستشفى'});
+  pc.append(h('div',{class:'box'},h('b',{text:(p.institutions&&p.institutions.name)||''}),h('div',{class:'grid2'},pr,po),
+   h('div',{class:'toolbar',style:'margin-top:8px'},h('button',{class:'btn sm soft',text:'حفظ',onclick:async()=>{const{error}=await sb.from('fm_partner_hospitals').update({price_mad:pr.value===''?null:+pr.value,payout_mad:po.value===''?null:+po.value}).eq('institution_id',p.institution_id);toast(error?errMsg(error):'تم',!!error)}}),
+    h('button',{class:'btn sm '+(p.active?'danger':'soft'),text:p.active?'إيقاف':'تفعيل',onclick:async()=>{await sb.from('fm_partner_hospitals').update({active:!p.active}).eq('institution_id',p.institution_id);render()}}))))});
+ const have=new Set((ph.data||[]).map(x=>x.institution_id));
+ const cand=(ins.data||[]).filter(x=>!have.has(x.id));
+ if(cand.length){const sel=select(cand.map(x=>[x.id,x.name+(x.city?' — '+x.city:'')]),cand[0].id);
+  pc.append(...field('إضافة مستشفى موثق',sel),h('p',{},h('button',{class:'btn primary',text:'إضافة كشريك',onclick:async()=>{const{error}=await sb.from('fm_partner_hospitals').insert({institution_id:sel.value});if(error)return toast(errMsg(error),true);render()}})))}
+ else pc.append(h('div',{class:'hint',text:'لا مستشفيات موثقة أخرى للإضافة.'}));
+ box.append(pc);
+ const lc=h('div',{class:'card'},h('h2',{text:'طلبات التدريب ('+(iv.data||[]).length+')'}));
+ (iv.data||[]).forEach(r=>{lc.append(h('div',{class:'box'},h('div',{class:'row',style:'border:0;padding:0'},h('b',{text:(r.institutions&&r.institutions.name)||''}),stPill(IST,r.status)),
+  h('div',{class:'hint',text:'الطالب '+r.user_id.slice(0,8)+' · رسوم '+r.fee_mad+' ('+r.fee_status+(r.fee_reference?' · '+r.fee_reference:'')+') · للمستشفى '+r.payout_mad+' ('+r.payout_status+')'}),
+  h('div',{class:'toolbar',style:'margin-top:8px'},
+   r.fee_status!=='confirmed'?h('button',{class:'btn sm primary',text:'تأكيد دفع الطالب',onclick:async()=>{await sb.from('fm_internships').update({fee_status:'confirmed'}).eq('id',r.id);render()}}):null,
+   r.status==='accepted'?h('button',{class:'btn sm soft',text:'تم التدريب',onclick:async()=>{await sb.from('fm_internships').update({status:'completed'}).eq('id',r.id);render()}}):null,
+   (r.status==='accepted'||r.status==='completed')&&r.fee_status==='confirmed'&&r.payout_status!=='paid'?h('button',{class:'btn sm',text:'تم الدفع للمستشفى',onclick:async()=>{await sb.from('fm_internships').update({payout_status:'paid'}).eq('id',r.id);render()}}):null)))});
+ box.append(lc);
 }
 async function adminContent(box){
  const{data:qs}=await sb.from('fm_questions').select('*').order('created_at',{ascending:false}).limit(200);

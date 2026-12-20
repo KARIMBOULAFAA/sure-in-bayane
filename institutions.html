@@ -472,8 +472,8 @@ async function showManage(ctx,tab){
  if(inst.status==='rejected')root.append(h('div',{class:'banner bad',text:'تم رفض الطلب: '+(inst.reject_reason||'')}));
  if(inst.status==='suspended')root.append(h('div',{class:'banner bad',text:'الصفحة معلّقة من طرف الإدارة: '+(inst.reject_reason||'')}));
  const canCert=['owner','director','training'].includes(role);
- const T=isManage?[['info','المعلومات'],...(inst.parent_id?[]:[['depts','الأقسام']]),['members','الأعضاء والصلاحيات'],['posts','المنشورات والعروض'],['apps','الطلبات'],['cands','بحث الأطباء'],['certs','الشهادات'],...(inst.parent_id?[]:[['docs','التوثيق']]),['stats','الإحصائيات والسجل']]
-  :[['posts','المنشورات والعروض'],['apps','الطلبات'],['cands','بحث الأطباء'],...(canCert?[['certs','الشهادات']]:[])];
+ const T=isManage?[['info','المعلومات'],...(inst.parent_id?[]:[['depts','الأقسام']]),['members','الأعضاء والصلاحيات'],['posts','المنشورات والعروض'],['apps','الطلبات'],['cands','بحث الأطباء'],['certs','الشهادات'],['sibint','متدربو SIB'],...(inst.parent_id?[]:[['docs','التوثيق']]),['stats','الإحصائيات والسجل']]
+  :[['posts','المنشورات والعروض'],['apps','الطلبات'],['cands','بحث الأطباء'],...(canCert?[['certs','الشهادات']]:[]),...(['owner','director','hr','training'].includes(role)?[['sibint','متدربو SIB']]:[])];
  if(!T.some(x=>x[0]===tab))tab=T[0][0];
  root.append(h('div',{class:'tabs'},...T.map(([k,t])=>h('button',{class:tab===k?'on':'',text:t,onclick:()=>go({id:inst.id,manage:1,tab:k})}))));
  const body=h('div');root.append(body);app.replaceChildren(root);
@@ -485,6 +485,7 @@ async function showManage(ctx,tab){
  else if(tab==='apps')await mApps(body,ctx);
  else if(tab==='cands')await mCands(body,ctx,reload);
  else if(tab==='certs')await mCerts(body,ctx,reload);
+ else if(tab==='sibint')await mSibInterns(body,ctx,reload);
  else if(tab==='docs')await mDocs(body,ctx,reload);
  else if(tab==='stats')await mStats(body,ctx)}
 
@@ -668,6 +669,34 @@ async function mCands(body,ctx,reload){
  (inv||[]).forEach(i=>sent.append(h('div',{class:'row'},h('div',{},h('b',{text:names[i.user_id]||'طبيب'}),h('div',{class:'meta'},stPill(IS,i.status),h('span',{text:ago(i.created_at)}))),
   h('button',{class:'btn sm danger',text:'إلغاء',onclick:async()=>{await sb.from('institution_invitations').delete().eq('id',i.id);reload()}}))));
  body.append(bar,res,sent)}
+
+async function mSibInterns(body,ctx,reload){
+ const{inst,role}=ctx;
+ if(!['owner','director','hr','training'].includes(role))return body.append(h('div',{class:'empty',text:'هذا القسم للمالك والمدير والموارد البشرية ومسؤول التدريب.'}));
+ const{data:rows,error}=await sb.from('fm_internships').select('*').eq('institution_id',inst.id).order('created_at',{ascending:false});
+ if(error)return body.append(h('div',{class:'empty',text:error.message}));
+ body.append(h('div',{class:'box'},h('b',{text:'طلبات التدريب القادمة من تكوين SIB'}),h('div',{class:'hint',text:'كل طالب هنا أنهى التكوين وحصل على شهادة إتمام، ووافق على مشاركة نتائجه الأكاديمية معكم.'})));
+ if(!(rows||[]).length)return body.append(h('div',{class:'empty',text:'لا طلبات بعد.'}));
+ const ids=[...new Set(rows.map(r=>r.user_id))];
+ const{data:pf}=await sb.from('profiles').select('id,full_name,username').in('id',ids);const nm={};(pf||[]).forEach(p=>nm[p.id]=p.full_name||p.username||'طالب');
+ const ST={requested:['قيد الدراسة','warn'],accepted:['مقبول','ok'],rejected:['مرفوض','bad'],cancelled:['ملغى','gray'],completed:['منتهي','ok']};
+ rows.forEach(r=>{
+  const c=h('div',{class:'card'},h('div',{class:'row',style:'border:0;padding:0'},h('b',{text:nm[r.user_id]||'طالب'}),stPill(ST,r.status)),
+   h('div',{class:'meta'},r.specialty?h('span',{text:'التخصص: '+r.specialty}):null,r.preferred_start?h('span',{text:'بداية مفضلة: '+r.preferred_start}):null),
+   r.message?h('div',{class:'box',text:r.message}):null,
+   h('div',{class:'toolbar',style:'margin:8px 0 0'},h('button',{class:'btn sm soft',text:'👤 النتائج الأكاديمية',onclick:()=>viewPro(r.user_id,nm[r.user_id])})));
+  if(r.status==='requested'){
+   const sd=input('',{type:'date'}),ed=input('',{type:'date'}),note=input('',{placeholder:'ملاحظة للطالب (اختياري)'});
+   c.append(h('div',{class:'grid2'},h('div',{},...field('بداية التدريب',sd)),h('div',{},...field('نهايته',ed))),...field('ملاحظة',note),
+    h('div',{class:'toolbar',style:'margin-top:10px'},
+     h('button',{class:'btn sm primary',text:'قبول',onclick:async()=>{if(!sd.value||!ed.value||ed.value<sd.value)return toast('حدد تواريخ صحيحة',true);
+      const{error}=await sb.from('fm_internships').update({status:'accepted',start_date:sd.value,end_date:ed.value,hospital_note:note.value.trim()||null}).eq('id',r.id);if(error)return toast(error.message,true);toast('تم القبول');reload()}}),
+     h('button',{class:'btn sm danger',text:'رفض',onclick:async()=>{const{error}=await sb.from('fm_internships').update({status:'rejected',hospital_note:note.value.trim()||null}).eq('id',r.id);if(error)return toast(error.message,true);reload()}})));
+  }else if(r.status==='accepted'||r.status==='completed'){
+   c.append(h('div',{class:'hint',text:'من '+(r.start_date||'—')+' إلى '+(r.end_date||'—')+(r.hospital_note?' · '+r.hospital_note:'')}));
+  }
+  body.append(c)});
+}
 
 async function mCerts(body,ctx,reload){
  const{inst,role}=ctx;
