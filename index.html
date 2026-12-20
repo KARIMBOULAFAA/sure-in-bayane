@@ -490,6 +490,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
   html[data-theme=dark] .ib-nav .on { background:var(--surface2); color:var(--ink); }
 </style>
 <link rel="stylesheet" href="./sib-theme.css">
+<link rel="stylesheet" href="./sib-profile.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="sib-mark" viewBox="0 0 64 64"><defs>
@@ -830,6 +831,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
         </div>
         <div class="pf-panel" id="pf-pro">
           <div id="meHero"></div>
+          <div class="pf-card" id="aboutCard" hidden><h3>About me</h3><p id="aboutTxt" style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere"></p></div>
           <div class="pf-card pf-vonly"><h3>Professional information</h3><div id="profCard"></div></div>
           <div class="pf-card pf-vonly"><div class="sib-cert-head"><h3 style="margin:0">Certificates</h3><button type="button" class="link" onclick="go('certificates')">View all →</button></div><div id="sibProfileCertificates" class="meta">Your SIB certificates will appear here after you pass an assessment.</div></div>
           <div id="profMsg"></div>
@@ -941,6 +943,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
     </div>
     <div class="pf-tabs" role="tablist"><button type="button" role="tab" id="auTabPers">Personal</button><button type="button" role="tab" id="auTabPro" class="on">Professional</button></div>
     <div class="pf-panel" id="au-pro">
+      <div class="pf-card" id="auAbout" hidden><h3>About</h3><p id="auAboutTxt" style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere"></p></div>
       <div class="pf-card"><h3>Professional profile</h3><div id="auProCard"></div></div>
       <div id="au-vsec"></div>
       <h3>Published research</h3>
@@ -1007,6 +1010,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
     else if (name !== "inbox" && location.hash === "#inbox") history.replaceState(null, "", location.pathname + location.search);
     } catch {}
     closeMenu();
+    if (window.SIBSidebar && SIBSidebar.rebuild) SIBSidebar.rebuild();
     window.scrollTo(0, 0);
     cancelAnimationFrame(nearbyRaf);
     anatStop();
@@ -1042,6 +1046,7 @@ body.inbox-open.inbox-chat main{max-width:900px}
   }
   function closeMenu() { $("menu").classList.remove("on"); $("btnMenu").setAttribute("aria-expanded", "false"); }
   function renderNav() {
+    if (window.SIBSidebar && SIBSidebar.rebuild) setTimeout(SIBSidebar.rebuild, 0);
     const menu = $("menu");
     menu.replaceChildren();
     let host = menu;
@@ -1414,6 +1419,7 @@ await refresh()}
     const isVer = !!(window.SIBVerify && SIBVerify.isVerified(id));
     if (isVer) { try { await SIBVerify.renderSection($("au-vsec"), id); } catch {} }
     $("au-bio").textContent = p.bio || "";
+    $("auAboutTxt").textContent = p.bio || ""; $("auAbout").hidden = !p.bio;
 
     const stats = await sb.rpc("sib_profile_stats", { target_user: id });
     const stat = stats.data && stats.data[0];
@@ -1747,6 +1753,7 @@ await refresh()}
     const empty = (t) => [el("div", { className: "meta", textContent: t })];
     const pro = pick([["Profession", "p-role", "💼"], ["Level", "p-level", "📊"], ["Certificates", "degrees", "🎓"], ["University", "university", "🏛"], ["Faculty", "faculty", "🏫"], ["Specialty", "specialty", "🧬"], ["ORCID", "orcid", "🆔"]]);
     const per = pick([["Country", "country", "🌍"], ["City", "city", "📍"], ["About", "bio", "📝"]]);
+    $("aboutTxt").textContent = p.bio || ""; $("aboutCard").hidden = !p.bio;
     $("profCard").replaceChildren(...(pro.length ? pro : empty("Add your professional details with Edit profile.")));
     $("persCard").replaceChildren(...(per.length ? per : empty("Add your details with Edit profile.")));
   }
