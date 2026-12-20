@@ -77,7 +77,7 @@
     ];
     if (u) main.push({ k: 'dashboard', t: 'لوحتي', i: 'dash', href: 'dashboard.html' });
     var sec = [
-      { k: 'formation', t: 'التعليم والتكوين', i: 'grad', view: 'formation' },
+      { k: 'formation', t: 'التعليم والتكوين', i: 'grad', href: 'formation.html' },
       { k: 'people', t: 'البحث والتعاون', i: 'micro', view: 'people' },
       { k: 'events', t: 'المؤتمرات', i: 'cal', href: 'institutions.html?tab=events' },
       { k: 'internship', t: 'التدريب الطبي', i: 'pulse', view: 'internship' },
