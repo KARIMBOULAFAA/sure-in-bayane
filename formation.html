@@ -118,6 +118,42 @@ html[data-theme=dark] .banner.bad{background:#3d1f1f;color:#f2a9a9}
 .sched .d{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--paper)}
 .sched .d b{display:block;color:var(--navy);margin-bottom:4px}
 .big{font-size:42px;font-weight:700;color:var(--navy);text-align:center}
+
+html,body{overflow-x:hidden}
+body{font-size:16px}
+.wrap{min-width:0}
+header.top{min-width:0}
+header.top nav{min-width:0;flex:1}
+.tabs button{font-size:15px;padding:10px 18px}
+.home-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:900px){.home-grid{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr)}.side{position:sticky;top:76px}}
+.now{border:2px solid var(--teal);background:linear-gradient(135deg,var(--mint),var(--paper));border-radius:18px;padding:18px;margin-bottom:14px}
+.now .k{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.3px}
+.now h2{margin:4px 0 6px;font-size:22px;color:var(--navy)}
+.now p{margin:0 0 12px;font-size:16px}
+.btn.big{font-size:17px;padding:13px 22px;border-radius:14px}
+ol.tl{list-style:none;margin:0;padding:0}
+ol.tl li{position:relative;display:flex;gap:14px;padding:0 0 18px;min-height:56px}
+ol.tl li:last-child{padding-bottom:0}
+ol.tl li::before{content:"";position:absolute;inset-inline-start:17px;top:36px;bottom:0;width:3px;background:var(--line);border-radius:3px}
+ol.tl li:last-child::before{display:none}
+ol.tl li.done::before{background:var(--ok)}
+ol.tl .dot{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:700;font-size:15px;z-index:1;border:2px solid var(--line);background:var(--paper);color:var(--muted)}
+ol.tl li.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+ol.tl li.cur .dot{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 0 0 5px var(--mint)}
+ol.tl .tx{flex:1;padding-top:3px}
+ol.tl .tt{font-size:16.5px;font-weight:600;color:var(--ink)}
+ol.tl li.done .tt{color:var(--muted);font-weight:500}
+ol.tl li.next .tt{color:var(--muted)}
+ol.tl .ds{font-size:14px;color:var(--muted);margin-top:2px}
+ol.tl li.cur .tt{color:var(--navy);font-size:18px}
+ol.tl .tg{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;margin-inline-start:8px;vertical-align:middle}
+ol.tl li.cur .tg{background:var(--teal);color:#fff}
+ol.tl li.done .tg{background:var(--okbg);color:var(--ok)}
+.ring{--p:0;width:110px;height:110px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:conic-gradient(var(--teal) calc(var(--p)*1%),var(--line) 0)}
+.ring b{width:84px;height:84px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:24px;color:var(--navy)}
+.card h2{font-size:19px}
+@media(max-width:900px){header.top nav{display:none}.tabs button{font-size:15.5px}.card{padding:16px}.btn{font-size:15.5px;padding:11px 16px}.btn.sm{font-size:14.5px;padding:7px 13px}}
 </style>
 </head>
 <body>
@@ -164,7 +200,7 @@ function band(p){return p>=75?'hi':p>=50?'mid':'low'}
 function rate(p){return p>=75?'قوي':p>=50?'متوسط':'يحتاج تقوية'}
 function bar(p){return h('div',{class:'bar '+band(p)},h('i',{style:'width:'+Math.max(2,Math.min(100,p))+'%'}))}
 
-let ME=null,IS_ADMIN=false,ST=null,TRACKS=[],SUBJ=[],UNITS=[],LESS=[],RES={},PROG={},ATT=[],CERT=null,TAB='home';
+let PLANS={},ACC={ok:true},ME=null,IS_ADMIN=false,ST=null,TRACKS=[],SUBJ=[],UNITS=[],LESS=[],RES={},PROG={},ATT=[],CERT=null,TAB='home';
 const LEVELS=[['bac','باكالوريا / ثانوي'],['year1','طالب سنة أولى'],['year2_3','طالب سنة ثانية أو ثالثة'],['advanced','طالب متقدم / متدرب'],['professional','مهني صحة'],['other','آخر']];
 
 async function load(){
@@ -174,6 +210,7 @@ async function load(){
  if(!ME){return render()}
  const a=await sb.rpc('sib_is_admin');IS_ADMIN=a.data===true;
  const s=await sb.from('fm_students').select('*').eq('user_id',ME.id).maybeSingle();ST=s.data||null;
+ {const[fp,ac]=await Promise.all([sb.from('fm_fee_plans').select('*'),sb.rpc('fm_my_access')]);PLANS={};(fp.data||[]).forEach(p=>PLANS[p.kind]=p);ACC=ac.data||{ok:true}}
  if(ST){
   const[sj,un,ls,rs,pg,at,ce]=await Promise.all([
    sb.from('fm_subjects').select('*').eq('track_id',ST.track_id).order('position'),
@@ -222,29 +259,51 @@ function renderRegister(){
   field('المسار',track),field('المستوى الدراسي',lvl),field('هدفك',goal),field('عدد ساعات الدراسة في الأسبوع',hrs),h('p',{},btn)));
 }
 
-function stepList(){
- const lessonsDone=Object.keys(PROG).length,total=LESS.length;
- const steps=[
-  ['التسجيل وإنشاء الملف',true],
-  ['الرسوم (مجاني حالياً)',true],
-  ['اختبار تحديد المستوى',placed()],
-  ['تقرير المستوى',placed()],
-  ['الخطة الشخصية',placed()],
-  ['فضاء الدراسة',lessonsDone>0],
-  ['الجدول الأسبوعي والكويز بعد كل درس',total>0&&lessonsDone>=total],
-  ['امتحانات المواد والامتحان الشامل',SUBJ.length>0&&SUBJ.every(s=>subjPassed(s.id))&&semPassed()],
-  ['خطة التقوية',false],
-  ['شهادة إتمام التكوين',!!CERT]];
- let cur=steps.findIndex((s,i)=>!s[1]&&i!==8);
- return steps.map((s,i)=>h('li',{class:(s[1]?'done':'')+(i===cur?' cur':'')},h('span',{class:'n',text:s[1]?'✓':String(i+1)}),h('span',{class:'t',text:s[0]})));
+const feesFree=()=>!(PLANS.registration&&+PLANS.registration.amount_mad>0)&&!(PLANS.subscription&&+PLANS.subscription.amount_mad>0);
+function nextLesson(){
+ const pl=plan();const order=pl.length?pl.map(x=>x.s):SUBJ;
+ for(const sj of order){const l=lessonsOf(sj.id).find(x=>!PROG[x.id]);if(l)return l}
+ return LESS.find(x=>!PROG[x.id])||null}
+function steps(){
+ const total=LESS.length,done=Object.keys(PROG).length,weak=plan().filter(x=>x.p<50);
+ const allSubj=SUBJ.length>0&&SUBJ.every(s=>subjPassed(s.id));
+ const go=t=>()=>{TAB=t;render()};
+ const nl=nextLesson();
+ return [
+  {t:'التسجيل وإنشاء الملف',d:'تم إنشاء ملفك الدراسي.',ok:true},
+  {t:'الرسوم',d:feesFree()?'التسجيل والتكوين الكامل (دروس، اختبارات، شهادة) مجانيان حالياً.':ACC.ok?'حسابك مفعّل.':'خاصك تفعيل الحساب لبدء الاختبارات.',ok:!!ACC.ok,a:['افتح الرسوم',go('fees')]},
+  {t:'اختبار تحديد المستوى',d:'6 أسئلة لكل مادة، حوالي 20 دقيقة.',ok:placed(),a:['ابدأ الاختبار',()=>runExam('placement',null,null,'اختبار تحديد المستوى')]},
+  {t:'تقرير المستوى',d:'نسبتك فكل مادة وتقييمها.',ok:placed(),a:['شوف تقريرك',go('level')]},
+  {t:'الخطة الشخصية',d:'المواد اللي تبدا بها والدروس اللي تتخطاها.',ok:placed(),a:['شوف خطتك',go('level')]},
+  {t:'فضاء الدراسة',d:nl?'الدرس الجاي: '+nl.title_ar:'كملتي الدروس.',ok:total>0&&done>=total,a:nl?['ابدأ '+(done?'الدرس الجاي':'أول درس'),()=>openLesson(nl)]:null},
+  {t:'الجدول والكويز بعد كل درس',d:'جدول أسبوعي مبني على ساعاتك.',ok:total>0&&done>=total,a:['افتح الجدول',go('schedule')]},
+  {t:'امتحانات المواد والامتحان الشامل',d:'النجاح من 60%.',ok:allSubj&&semPassed(),a:['افتح الامتحانات',go('exams')]},
+  {t:'خطة التقوية',d:weak.length?'مواد تحتاج تقوية: '+weak.map(x=>x.s.name_ar).join('، '):'ما كاين ما يحتاج تقوية.',ok:placed()&&weak.every(x=>subjPassed(x.s.id)),a:weak.length?['ابدأ التقوية',()=>{const l=lessonsOf(weak[0].s.id).find(x=>!PROG[x.id])||lessonsOf(weak[0].s.id)[0];l?openLesson(l):(TAB='lessons',render())}]:null},
+  {t:'شهادة إتمام التكوين',d:'بعد النجاح فكل الامتحانات.',ok:!!CERT,a:['افتح الشهادة',go('cert')]}];
 }
 function tHome(){
  const tr=TRACKS.find(t=>t.id===ST.track_id);
- const next=!placed()?['اختبار تحديد المستوى','exams']:!Object.keys(PROG).length?['ابدأ أول درس','lessons']:['تابع دراستك','lessons'];
- app.append(h('div',{class:'card'},h('h2',{text:'مرحباً في تكوين SIB — مسار '+(tr?tr.name_ar:'')}),
-  h('p',{class:'hint',text:'الاختبار والتقارير هدفها مساعدتك على التعلم. لا تمنح حقاً في الالتحاق بسنة متقدمة ولا معادلة.'}),
-  h('p',{},h('button',{class:'btn primary',text:next[0],onclick:()=>{TAB=next[1];render()}}))),
-  h('div',{class:'card'},h('h2',{text:'خطوات رحلتك'}),h('ul',{class:'steps'},stepList())));
+ const S=steps();let cur=S.findIndex(x=>!x.ok);
+ const doneN=S.filter(x=>x.ok).length,pct=Math.round(100*doneN/S.length);
+ const left=h('div');
+ if(cur>=0){const c=S[cur];
+  left.append(h('div',{class:'now'},h('div',{class:'k',text:'الخطوة الحالية · '+(cur+1)+' من '+S.length}),h('h2',{text:c.t}),h('p',{text:c.d}),
+   c.a?h('button',{class:'btn primary big',text:c.a[0],onclick:c.a[1]}):null));
+ }else left.append(h('div',{class:'now'},h('h2',{text:'أنهيتَ كل الخطوات 🎉'}),h('p',{text:'يمكنك الآن طلب التدريب فـ مستشفى.'}),h('button',{class:'btn primary big',text:'التدريب',onclick:()=>{TAB='intern';render()}})));
+ const ol=h('ol',{class:'tl'});
+ S.forEach((x,i)=>ol.append(h('li',{class:x.ok?'done':i===cur?'cur':'next'},h('span',{class:'dot',text:x.ok?'✓':String(i+1)}),
+  h('div',{class:'tx'},h('div',{class:'tt'},x.t,x.ok?h('span',{class:'tg',text:'تم'}):i===cur?h('span',{class:'tg',text:'الآن'}):null),(x.ok&&i!==cur)||i===cur&&false?null:h('div',{class:'ds',text:x.d})))));
+ left.append(h('div',{class:'card'},h('h2',{text:'خطوات رحلتك'}),ol));
+ const side=h('div',{class:'side'});
+ const ring=h('div',{class:'ring',style:'--p:'+pct},h('b',{text:pct+'%'}));
+ side.append(h('div',{class:'card',style:'text-align:center'},ring,h('div',{text:'مسار '+(tr?tr.name_ar:'')+' · '+doneN+' من '+S.length+' خطوات'}),h('div',{class:'hint',text:ST.hours_per_week+' ساعات دراسة فـ الأسبوع'})));
+ const pl=plan();
+ if(pl.length){const c=h('div',{class:'card'},h('h2',{text:'مستواك'}));
+  pl.forEach(x=>c.append(h('div',{style:'margin:8px 0'},h('div',{class:'row',style:'border:0;padding:0'},h('span',{text:x.s.name_ar}),h('b',{text:Math.round(x.p)+'%'})),bar(x.p))));
+  c.append(h('button',{class:'btn sm soft',text:'التفاصيل',onclick:()=>{TAB='level';render()}}));side.append(c)}
+ side.append(h('div',{class:'card'},h('h2',{text:'الرسوم'}),h('p',{style:'margin:0',text:feesFree()?'التسجيل والتكوين الكامل مجانيان حالياً. رسوم التدريب فـ مستشفى (إن وُجدت) منفصلة وكتبان قبل الطلب.':ACC.ok?'حسابك مفعّل.':'خاصك تفعيل الحساب.'})));
+ const g=h('div',{class:'home-grid'},left,side);
+ app.append(g,h('div',{class:'disc',text:'الاختبار والتقارير هدفها التعلم. لا تمنح حقاً فـ الالتحاق بسنة متقدمة ولا معادلة.'}));
 }
 
 function plan(){
@@ -408,7 +467,7 @@ async function tFees(){
  ['registration','subscription'].forEach(k=>{
   const p=plans[k]||{amount_mad:0};const amt=+p.amount_mad;
   const c=h('div',{class:'card form'},h('div',{class:'row',style:'border:0;padding:0'},h('h3',{style:'margin:0',text:NAMES[k]}),
-   h('span',{class:'pill '+(amt>0?'warn':'ok'),text:amt>0?amt+' MAD'+(k==='subscription'?' / '+p.period_days+' يوم':''):'مجاني حالياً'})));
+   h('span',{class:'pill '+(amt>0?'warn':'ok'),text:amt>0?amt+' MAD'+(k==='subscription'?' / '+p.period_days+' يوم':''):'مجاني حالياً'}),amt>0?null:h('div',{class:'hint',style:'width:100%',text:k==='registration'?'التسجيل مجاني حالياً. ما كاين حتى رسم لفتح الحساب.':'التكوين الكامل (دروس، اختبارات، شهادة) مجاني حالياً. غادي تعلم قبل أي رسوم مستقبلية.'})));
   if(amt>0){
    if(p.note)c.append(h('div',{class:'box',style:'white-space:pre-wrap',text:p.note}));
    const mine=pays.filter(x=>x.kind===k);
