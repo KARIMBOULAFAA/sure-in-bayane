@@ -367,7 +367,7 @@ function mediaBox(l){
  const vm=u=>{const m=/^https:\/\/(?:www\.)?vimeo\.com\/(\d+)/.exec(u);return m?'https://player.vimeo.com/video/'+m[1]:null};
  ms.forEach(m=>{
   const fig=h('figure',{style:'margin:12px 0'});
-  if(m.kind==='image')fig.append(h('img',{src:m.url,alt:m.title_ar||'',loading:'lazy',referrerpolicy:'no-referrer',style:'max-width:100%;max-height:420px;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff'}));
+  if(m.kind==='image')fig.append(h('img',{src:m.url,alt:m.title_ar||'',loading:'lazy',referrerpolicy:'no-referrer',onerror:function(){const a=h('a',{href:m.url,target:'_blank',rel:'noopener noreferrer',text:'تعذر عرض الصورة، افتح الرابط'});this.replaceWith(a)},style:'max-width:100%;max-height:420px;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff'}));
   else{const e=yt(m.url)||vm(m.url);
    if(e)fig.append(h('div',{style:'position:relative;width:100%;max-width:640px;padding-top:min(56.25%,360px);height:0;overflow:hidden;border-radius:12px;background:#000'},h('iframe',{src:e,title:m.title_ar||'video',loading:'lazy',allowfullscreen:'',referrerpolicy:'no-referrer',style:'position:absolute;inset:0;width:100%;height:100%;border:0'})));
    else fig.append(h('a',{href:m.url,target:'_blank',rel:'noopener noreferrer',text:'▶ '+(m.title_ar||'فتح الفيديو')}))}
@@ -502,8 +502,8 @@ function playLesson(l){
    const P=[
     {n:'انقباض أذيني',t:[0,.1],lv:[8,12],ao:[80,80],vol:[120,135],av:'مغلق',mv:'مفتوح',tx:'الأذينان كيدفعو آخر كمية دم للبطين. الصمام الميترال مفتوح، والأبهري مغلق.'},
     {n:'انقباض متساوي الحجم',t:[.1,.17],lv:[12,80],ao:[80,80],vol:[135,135],av:'مغلق',mv:'مغلق',tx:'البطين كيتقلص والصماما مغلقين: الحجم ثابت والضغط كيطلع بسرعة.'},
-    {n:'قذف',t:[.17,.45],lv:[80,120],ao:[80,120],vol:[135,65],av:'مفتوح',mv:'مغلق',tx:'ملي ضغط البطين كيفوق ضغط الأبهر كيتحل الصمام الأبهري ويتقذف الدم. الفرق فـ الحجم هو VES ≈ 70 مل.'},
-    {n:'ارتخاء متساوي الحجم',t:[.45,.55],lv:[100,5],ao:[115,100],vol:[65,65],av:'مغلق',mv:'مغلق',tx:'الصمام الأبهري كيتسد (الشق الصاعد dicrote)، والصمام الميترال باقي مغلق: الضغط كينقص والحجم ثابت.'},
+    {n:'قذف',t:[.17,.45],lv:[80,118],ao:[80,120],vol:[135,65],av:'مفتوح',mv:'مغلق',tx:'ملي ضغط البطين كيفوق ضغط الأبهر كيتحل الصمام الأبهري ويتقذف الدم. الفرق فـ الحجم هو VES ≈ 70 مل.'},
+    {n:'ارتخاء متساوي الحجم',t:[.45,.55],lv:[118,5],ao:[116,100],vol:[65,65],av:'مغلق',mv:'مغلق',tx:'الصمام الأبهري كيتسد (الشق الأبهري incisure dicrote)، والصمام الميترال باقي مغلق: الضغط كينقص والحجم ثابت.'},
     {n:'امتلاء',t:[.55,.8],lv:[5,10],ao:[100,80],vol:[65,120],av:'مغلق',mv:'مفتوح',tx:'الصمام الميترال كيتحل ويتملا البطين، والضغط فـ الأبهر كينقص تدريجياً.'}];
    const cv=h('canvas',{width:700,height:300,style:'width:100%;max-width:700px;border:1px solid var(--line);border-radius:12px;background:var(--paper)'});
    const out=h('div',{class:'box'});const nxt=h('button',{class:'btn primary',text:i===S.length-1?'إنهاء':'التالي',disabled:true,onclick:()=>{i++;draw()}});
@@ -655,7 +655,7 @@ function tCert(){
   const ok=checks.every(x=>x[1]);
   c.append(h('p',{},h('button',{class:'btn primary',text:'إصدار الشهادة',disabled:!ok,onclick:async()=>{const{error}=await sb.rpc('fm_issue_certificate');if(error){toast(errMsg(error),true);return}toast('تم إصدار الشهادة');await load()}})));
  }
- if(!CERT)c.append(h('div',{class:'hint',text:'فـ النسخة التجريبية، الشهادة كتغطي مادتي التشريح والفيزيولوجيا (القلب والدورة الدموية) فقط. باقي المواد غادي تزاد من بعد.'}));
+ if(!CERT)c.append(h('div',{class:'hint',text:'شروط الشهادة فـ النسخة التجريبية: اختبار تحديد المستوى + امتحان التشريح + امتحان الفيزيولوجيا + الامتحان الشامل (20 سؤال من المادتين). باقي المواد غادي تزاد من بعد.'}));
  c.append(h('div',{class:'disc',text:'هذه شهادة إتمام تكوين داخل SIB، وليست ترخيصاً طبياً ولا شهادة جامعية رسمية، واختبار تحديد المستوى لا يمنح حقاً في الالتحاق بسنة متقدمة ولا معادلة.'}));
  const vf=h('div',{class:'card form'},h('h2',{text:'التحقق من شهادة'}));
  const code=input('',{placeholder:'SIBF-XXXXXXXXXX'});const res=h('div');
