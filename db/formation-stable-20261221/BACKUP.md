@@ -1,89 +1,91 @@
-# SIB: real backup (outside the Supabase project)
+# SIB: real backup outside the Supabase project (v2, corrected 2026-12-21)
 
-Project: free plan, no automatic backups. DB size about 20 MB, 8 auth users, 9 storage buckets (10 files, about 2 MB), 1 edge function (`paddle-webhook`), no custom DB roles, extensions: pg_stat_statements, uuid-ossp, pgcrypto, supabase_vault.
+Project facts (checked 2026-12-21): free plan (no automatic backups), DB about 20 MB, 8 auth users, 88 public tables, 9 storage buckets with 10 files (about 2 MB), 1 edge function (`paddle-webhook`), NO custom DB roles, extensions: pg_stat_statements, uuid-ossp, pgcrypto, supabase_vault (vault has 0 secrets).
 
-Source: https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore and https://supabase.com/docs/reference/cli/supabase-db-dump
+Sources: Supabase docs (CLI reference `supabase db dump`, global flags, "Backup and Restore using the CLI", "Database Backups"). The guide page still shows `--db-url`; the CLI reference for v3 says `--linked`, `--project-ref`, `--db-url` and `--local` still work in v3 but are deprecated and removed in v4, and tells you to use `--remote`.
 
-## 0. Prerequisites
-- Docker Desktop running (the CLI runs pg_dump in a container).
-- Latest Supabase CLI: `supabase --version`, then update (`brew upgrade supabase` / `scoop update supabase` / `npm i -g supabase@latest`). The flags below exist in current CLI versions (`--role-only`, `--data-only`, `--use-copy`, `-x`).
-- Use the SESSION POOLER connection string (Dashboard, Connect). The password is the database password.
+## 0. CLI version
+- Use a STABLE v3 release: v3.3.0 (2026-11-23) is the newest stable I could confirm. Do not use pre-releases (`v3.x-beta`, `v4.0.0-next`).
+- Check: `supabase --version`, then `supabase db dump --help`. The help text of YOUR installed version is the final authority; if a flag below is not listed there, stop and tell me the exact help output.
+- Docker Desktop must be running.
+- If you are stuck on a v2 CLI, replace `--remote="$URL"` with `--db-url "$URL"` (older syntax, deprecated).
 
-## 1. Keep the connection string out of chat, files and history
-macOS / Linux (bash or zsh):
+## 1. Connection string without exposing it
+`--remote` takes an optional value, so the value must be attached with `=` (`--remote="..."`).
+The docs say that for `--remote=<url>` a direct connection is preferred; on the free plan the direct host needs IPv6. If direct fails, use the session pooler string.
+
+macOS / Linux:
 ```
-read -rs SIB_DB_URL && export SIB_DB_URL     # paste the URL, nothing is echoed, then press Enter
+read -rs SIB_DB_URL && export SIB_DB_URL      # paste, nothing is shown, press Enter
 ```
 Windows PowerShell:
 ```
 $s = Read-Host "DB URL" -AsSecureString
 $env:SIB_DB_URL = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s))
 ```
-The variable only lives in that terminal window. When finished: close the window, and reset the DB password in Dashboard, Database, Settings.
+Use `"$env:SIB_DB_URL"` instead of `"$SIB_DB_URL"` in PowerShell. Afterwards close the window and reset the DB password (Dashboard, Database, Settings). Never put the URL in a file, in git, or in chat.
 
-## 2. Dump (use a new empty folder, e.g. sib-backup-2026-12-21)
+## 2. Dump (new empty folder, e.g. `sib-backup-2026-12-21`)
 ```
-supabase db dump --db-url "$SIB_DB_URL" -f roles.sql --role-only
-supabase db dump --db-url "$SIB_DB_URL" -f schema.sql
-supabase db dump --db-url "$SIB_DB_URL" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+supabase db dump --remote="$SIB_DB_URL" -f roles.sql  --role-only
+supabase db dump --remote="$SIB_DB_URL" -f schema.sql
+supabase db dump --remote="$SIB_DB_URL" -f data.sql   --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+supabase db dump --remote="$SIB_DB_URL" -f auth_data.sql --use-copy --data-only --schema auth -x "auth.schema_migrations"
 ```
-(PowerShell: use `$env:SIB_DB_URL` instead of `"$SIB_DB_URL"`.)
+Why the 4th command: the reference says the default dump ignores `auth` and `storage`; the official guide implies the data file includes auth rows. I cannot confirm which one your CLI does, so auth data is dumped explicitly.
+Presence test (this is only "is the block there", NOT a record count):
+- bash: `grep -c 'COPY "auth"."users"' data.sql`, PowerShell: `Select-String -Path data.sql -Pattern 'COPY "?auth"?\."?users'`
+- If `data.sql` already contains the auth users block, do NOT restore `auth_data.sql` (duplicate keys). If it does not, restore both.
+- Storage: do NOT dump `storage.objects` rows (metadata without files would be orphan rows). Buckets and policies come from `05_auth_storage_realtime_extras.sql`.
+- Roles: this project has none; `roles.sql` will be nearly empty. Custom role passwords would never be exported.
 
-## 3. Check the dump really contains what we need
-The CLI reference says the default dump excludes the managed schemas auth and storage. The official guide implies the data file includes their rows, but this must be verified, not assumed:
-```
-grep -c "COPY \"auth\".\"users\"\|COPY auth.users" data.sql
-grep -c "fm_questions" data.sql schema.sql
-grep -c "fm_lessons" data.sql
-```
-- fm_* tables and `public` data must appear in schema.sql and data.sql.
-- If auth.users rows are NOT in data.sql, make an extra file:
-  `supabase db dump --db-url "$SIB_DB_URL" -f auth_storage_data.sql --use-copy --data-only --schema auth,storage`
-  (the official guide uses `--schema <name>` for `supabase_migrations` the same way; if the CLI refuses a schema, tell me the exact error.)
-- Expected: 8 users, 18 `fm_*` tables, 156 questions, 12 lessons.
+Real record counts are verified ONLY by SQL after restore (section 5), with `verify_counts.sql`.
 
-## 4. What the dump does NOT contain, and what to do
-| Item | In dump? | Action |
-|---|---|---|
-| fm_* tables, lessons, questions, results (public schema) | yes (schema.sql + data.sql) | verify counts (step 3) |
-| Functions, triggers, RLS policies, grants of public | yes (schema.sql); also in `db/formation-stable-20261221/02,03` | none |
-| Custom DB roles | none exist in this project (checked) | `roles.sql` is still saved for safety |
-| auth users (emails, password hashes) | to verify (step 3) | extra dump if missing. Contains sensitive data |
-| Triggers on auth.users (`on_auth_user_created`, `sib_new_member`) | NO (auth schema) | `05_auth_storage_realtime_extras.sql`. Without it new sign-ups get no profile |
-| Storage bucket definitions and the 27 storage.objects policies | NO | `05_auth_storage_realtime_extras.sql` |
-| Realtime publication (8 tables) | NO | `05_auth_storage_realtime_extras.sql` |
-| Storage FILE contents (10 files, about 2 MB) | NO (a DB backup only has metadata) | Dashboard, Storage, download each bucket's files. `verification-docs` holds a personal document |
-| Edge function `paddle-webhook` | NO | Dashboard, Edge Functions, Download (zip). The secret `PADDLE_WEBHOOK_SECRET` cannot be read back: keep it in your password manager or re-create from Paddle |
-| Auth settings (providers, Site URL and redirect URLs, email templates, SMTP, password rules) | NO | Take screenshots of Dashboard, Authentication, every tab |
-| API URL and keys | n/a | A NEW project has new URL and keys: update SUPABASE_URL and SUPABASE_KEY in the HTML files |
-| Project (dashboard) settings | NO | screenshot Settings pages |
+## 3. What is not in the dump and where it is documented
+| Item | Where |
+|---|---|
+| Triggers on `auth.users` (profile creation), 27 storage policies, bucket definitions, realtime publication (8 tables) | `05_auth_storage_realtime_extras.sql` (captured from the live project) |
+| Storage FILES (10) | Dashboard, Storage, download. Keep encrypted (section 4). Never restore `verification-docs` into a test project |
+| Edge function `paddle-webhook` | source copy in `edge-functions/paddle-webhook/index.ts` (contains no secret). Deployed with verify_jwt=false (authenticated by the Paddle signature). Re-deploy from Dashboard (Edge Functions) or `supabase functions deploy paddle-webhook --no-verify-jwt` |
+| Secrets: `PADDLE_WEBHOOK_SECRET` (and the Paddle API keys, if any) | NOT in SQL or GitHub. Keep only in a password manager and in Dashboard, Edge Functions, Secrets of the project. They cannot be read back from Supabase. `SUPABASE_URL` and the service key are injected automatically |
+| Auth settings: providers, Site URL, redirect URLs, email templates, SMTP, password rules/leaked-password protection, rate limits, sessions | screenshots of every tab of Dashboard, Authentication (they are not exported by any dump). Do not screenshot SMTP passwords |
+| Realtime settings | publication list is in file 05; also screenshot Dashboard, Realtime, Settings |
+| API keys and URL | a new project gets new ones; the HTML files hardcode `SUPABASE_URL` and the publishable key |
+| Database webhooks, cron | none found in this project (no `cron` schema) |
 
-## 5. Store the files safely
-- These files contain emails, password hashes and a verification document: treat as confidential. Do NOT commit to GitHub (even private), do not email, do not send in chat.
-- Encrypt before storing: `7-Zip` (AES-256, set a password) or `gpg -c sib-backup-2026-12-21.zip`. Keep the password in a password manager, not next to the file.
-- Keep 2 copies in 2 places (e.g. encrypted USB drive and encrypted cloud folder).
-- Name with the date; repeat before every important change and weekly during the pilot.
+Repository check done 2026-12-21: no secret keys (`sb_secret_`, service role JWT, Paddle secret) appear in the repo or in the SQL files; vault has 0 secrets.
 
-## 6. Prove the backup restores (required before the real test)
-Create a SECOND free Supabase project (the free plan allows 2), then follow the restore steps of the official guide:
-1. In the new project enable the same extensions (uuid-ossp, pgcrypto, supabase_vault, pg_stat_statements).
-2. New project, Connect, session pooler string into `SIB_DB_URL_NEW` (same hidden-input method).
-3. ```
+## 4. Storing the files
+- Contents: user emails, password hashes, personal verification document, applications: confidential. Do not commit to GitHub (even private), do not email, do not send in chat.
+- Put everything in one folder, then encrypt (7-Zip AES-256 with a password, or `gpg -c`). Keep the password in a password manager, not next to the archive.
+- Storage files (especially `verification-docs`): download only into the encrypted archive; delete the plain copies afterwards.
+- 2 copies in 2 different places. Repeat before important changes and weekly during the pilot.
+
+## 5. Restore test in a second, isolated project (does not touch the live site)
+Use a NEW free project (private use only). The live site keeps pointing to the old project; nothing in git changes.
+1. Create the project. Enable the same extensions: uuid-ossp, pgcrypto, supabase_vault, pg_stat_statements.
+2. Before the schema: run once `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;` (CLI reference, "Note on Privilege Migration"), so table grants are not widened.
+3. Restore (new project's session pooler string in `SIB_DB_URL_NEW`):
+   ```
    psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "$SIB_DB_URL_NEW"
    ```
-   If you get `supabase_admin` owner errors: comment out the lines `ALTER ... OWNER TO "supabase_admin"` in schema.sql (official troubleshooting).
-   If you get a `cli_login_postgres` grant error, follow the official note for roles.sql.
-4. Run `05_auth_storage_realtime_extras.sql` in the SQL editor of the new project (note: `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;` must be run BEFORE restoring schema.sql if you want the exact table grants; see the CLI reference note on privilege migration).
-5. Verify in the new project:
-   ```sql
-   select count(*) from auth.users;                      -- 8
-   select count(*) from public.fm_questions;             -- 156
-   select count(*) from public.fm_lessons;               -- 12
-   select count(*) from pg_policies where tablename like 'fm\_%';   -- 34
-   select count(*) from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal;  -- 2
-   select relrowsecurity from pg_class where relname='fm_questions';  -- true
+   If (and only if) `data.sql` had no auth block:
    ```
-6. Upload the downloaded storage files to the new buckets (Dashboard) and test one sign-up (a profile row must appear).
-7. When done, delete the second project or keep it paused. The restore test PASSES only if the checks above match.
+   psql --single-transaction --variable ON_ERROR_STOP=1 --command 'SET session_replication_role = replica' --file auth_data.sql --dbname "$SIB_DB_URL_NEW"
+   ```
+   Known official fixes: owner errors for `supabase_admin` (comment out those `ALTER ... OWNER TO` lines in schema.sql); `cli_login_postgres` grant error (edit roles.sql as in the official note).
+   `session_replication_role = replica` disables triggers during the load, so profiles come from the data and are not created twice.
+4. Run `05_auth_storage_realtime_extras.sql` in the SQL editor (after the data load, so the auth triggers do not fire during the load).
+5. Run `verify_counts.sql` on BOTH projects. Every line must be identical (counts and md5 values).
+6. Run `verify_restore_security.sql` in the new project (two real user ids). Expected: `questions_visible_to_student=0 other_users_attempts=0 is_admin=false own_attempts>0 anon_select_fm_questions=blocked`.
+7. Sign-in, profile and permissions test with a local COPY of the site (never commit it):
+   - copy the site folder, change `SUPABASE_URL` and the key in `formation.html` (and the other pages you test) to the NEW project, serve it locally (e.g. `python -m http.server`).
+   - sign in with an existing account (restored password hashes keep the same passwords): the profile loads, `formation.html` shows the student's results; the admin account shows the "Administration" tab and a normal account does not.
+   - create a NEW test account: it must get a `profiles` row (proves the `auth.users` triggers work).
+   - Upload nothing from `verification-docs`. File access policies are verified by checking the 27 policies count and trying one avatar upload.
+8. When finished: delete the second project (it holds real emails). Until then do not expose it (no public site, no shared keys).
 
-Limits of this guide: it was assembled from the official docs and from catalog queries of the live project. I could not run the dump or a restore from here, so the first real proof is your restore test in step 6.
+The restore test PASSES only if steps 5, 6 and 7 all match. Until then the backup is "unproven".
+
+## 6. Limits of this document
+I could not run the CLI or a restore from here. Everything above is taken from the official docs and from queries on the live project. The first real proof is your restore test.
