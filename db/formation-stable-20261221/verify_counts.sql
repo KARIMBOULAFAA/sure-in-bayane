@@ -41,3 +41,11 @@ from (
 select count(*) as users, count(distinct id) as distinct_ids, md5(string_agg(id::text, ',' order by id)) as ids_md5 from auth.users;
 -- auth.identities baseline 2026-12-22: 9 rows (google 7, email 2), md5 of ids 33d118e231e3c8e9c239e413b6201729
 select count(*) as identities, count(distinct id) as distinct_ids, md5(string_agg(id::text, ',' order by id)) as ids_md5 from auth.identities;
+
+-- ===== Sequences (identity/serial): last_value must be >= max of its column. Compare source vs restored (informational). =====
+select sequencename, last_value from pg_sequences where schemaname='public' order by 1;
+
+-- ===== Role settings (system roles only on this project; informational, new projects may differ slightly) =====
+select rolname, rolcanlogin, rolbypassrls, rolconfig from pg_roles
+where rolname in ('anon','authenticated','authenticator','postgres','service_role') order by 1;
+

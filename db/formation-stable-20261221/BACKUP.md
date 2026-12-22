@@ -61,12 +61,19 @@ Repository check done 2026-12-21: no secret keys (`sb_secret_`, service role JWT
 
 ## 5. Restore test in a second, isolated project (does not touch the live site)
 Use a NEW free project (private use only). The live site keeps pointing to the old project; nothing in git changes.
+0. **Permission probe BEFORE anything else (10 seconds, changes nothing).** On the new empty project, through the same connection string you will use for the restore (direct connection first; session pooler if your network has no IPv6):
+   ```
+   psql "$SIB_DB_URL_NEW" -c "begin; set local session_replication_role = replica; show session_replication_role; rollback;"
+   ```
+   Expected output: `replica`. Facts I verified on the live project (read only): role `postgres` is NOT superuser (createrole, createdb, bypassrls only); `has_parameter_privilege('postgres','session_replication_role','SET')` returns false; a `set_config` attempt through my admin tool was refused ("permission denied to set parameter"); BUT `session_replication_role` is listed in the project's `supautils.privileged_role_allowed_configs`, which is how Supabase lets `postgres` set it in a normal psql session. My tool uses a different path, so my test is inconclusive: your probe decides. If it prints an error: DO NOT continue; send me the exact error text. (Safe by design: with `ON_ERROR_STOP=1` + `--single-transaction`, a refused SET aborts and rolls back the whole restore, nothing is half loaded.) Prepared fallback if refused (I write it only if needed): per-table `ALTER TABLE ... DISABLE TRIGGER USER` before the data and `ENABLE TRIGGER USER` after.
+   Same session: `SET` and `--file data.sql` are in the SAME `psql` process and the same single transaction, so they share one PostgreSQL session by construction. Do not split them into two psql calls. Do not use the transaction pooler (port 6543) for this: use direct connection or the session pooler (port 5432).
+   **roles.sql:** the live project has NO custom roles (only Supabase system roles: anon, authenticated, authenticator, service_role, supabase_*, pgbouncer, dashboard_user, postgres). A new project already has all of them, so any `CREATE ROLE` for them would fail with "already exists" and abort the single transaction. Therefore: open `roles.sql` first (`grep -n -i -E '^(CREATE|DROP) ROLE' roles.sql`). If it has any CREATE/DROP ROLE line, remove it. If only `ALTER ROLE ... SET ...` lines remain (timeouts), they are harmless but optional; the safest choice is NOT to run `roles.sql` at all (keep it as archive). The restore command in step 3 then starts at `schema.sql`.
 1. Create the project. Enable the same extensions: uuid-ossp, pgcrypto, supabase_vault, pg_stat_statements.
 2. Before the schema: run once `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;` (CLI reference, "Note on Privilege Migration"), so table grants are not widened.
 3. Restore (new project's session pooler string in `SIB_DB_URL_NEW`). Exact order of execution:
-   - A. `roles.sql` (nearly empty), B. `schema.sql`, C. `SET session_replication_role = replica` (triggers off, in the same session), D. `data.sql`. All in ONE transaction:
+   - A. `schema.sql` (`roles.sql` skipped or cleaned, see step 0), B. `SET session_replication_role = replica` (triggers off, same session), C. `data.sql`. All in ONE transaction:
    ```
-   psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "$SIB_DB_URL_NEW"
+   psql --single-transaction --variable ON_ERROR_STOP=1 --file schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "$SIB_DB_URL_NEW"
    ```
    How it behaves: `psql` runs the `--file/--command` items strictly in the order written. `--single-transaction` wraps them in one BEGIN/COMMIT: either everything is applied or nothing (a failed restore leaves the project empty, never half-filled). `ON_ERROR_STOP=1` makes psql stop at the FIRST error (without it psql continues after errors and, inside the transaction, the transaction would be aborted anyway and then report a confusing cascade). `replica` setting is session-level and lasts until the end of that psql run; it is not stored in the database. If the command fails: fix the cause and just run it again (the project is still empty because of the rollback).
    - E. State check (decides whether `auth_data.sql` is needed):
@@ -80,12 +87,13 @@ Use a NEW free project (private use only). The live site keeps pointing to the o
    Known official fixes: owner errors for `supabase_admin` (comment out those `ALTER ... OWNER TO` lines in schema.sql); `cli_login_postgres` grant error (edit roles.sql as in the official note).
    `session_replication_role = replica` disables triggers during the load, so profiles come from the data and are not created twice.
 4. Run `05_auth_storage_realtime_extras.sql` (after the data load, so the auth triggers do not fire during the load), as ONE transaction so the drop+recreate has no gap: `psql --single-transaction --variable ON_ERROR_STOP=1 --file 05_auth_storage_realtime_extras.sql --dbname "$SIB_DB_URL_NEW"`. NEVER run this file on the live project: it is only for an empty restored project (on the live one it would only re-create what already exists).
+4b. In a NEW session run `verify_signup_triggers.sql` (restored project only). It checks: no duplicate/orphan profiles, 2 enabled triggers on `auth.users`, a new sign-up creates exactly ONE profile and ONE `sib_numbers` row (number greater than the old max, so the sequence was restored), two sign-ups add exactly 2, then rolls everything back. Expected message: `RESTORE_SIGNUP_TEST_OK ...`.
 5. Run `verify_counts.sql` on BOTH projects. Every line must be identical (counts and md5 values).
 6. Run `verify_restore_security.sql` in the new project (two real user ids). Expected: `questions_visible_to_student=0 other_users_attempts=0 is_admin=false own_attempts>0 anon_select_fm_questions=blocked`.
 7. Sign-in, profile and permissions test with a local COPY of the site (never commit it):
    - copy the site folder, change `SUPABASE_URL` and the key in `formation.html` (and the other pages you test) to the NEW project, serve it locally (e.g. `python -m http.server`).
    - sign in with an existing account (restored password hashes keep the same passwords): the profile loads, `formation.html` shows the student's results; the admin account shows the "Administration" tab and a normal account does not.
-   - create a NEW test account: it must get a `profiles` row (proves the `auth.users` triggers work).
+   - create a NEW test account through the real sign-up form: then run `select (select count(*) from public.profiles where id=(select id from auth.users where email='<test email>')) p, (select count(*) from public.sib_numbers where user_id=(select id from auth.users where email='<test email>')) n` -> must be `1 | 1`. Delete the test account afterwards (cascade).
    - Upload nothing from `verification-docs`. File access policies are verified by checking the 27 policies count and trying one avatar upload.
 8. When finished: delete the second project (it holds real emails). Until then do not expose it (no public site, no shared keys).
 
