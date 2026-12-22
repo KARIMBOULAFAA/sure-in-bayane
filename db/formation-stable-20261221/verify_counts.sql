@@ -24,3 +24,18 @@ union all select 'buckets', count(*)::text from storage.buckets                 
 union all select 'realtime tables', count(*)::text from pg_publication_tables where pubname='supabase_realtime'  -- 8
 union all select 'rls_off_public_tables', count(*)::text from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r' and not c.relrowsecurity  -- 0
 order by 1;
+
+-- ===== ALL-TABLES check (whole site, not only Formation). Run on source and restored project; results must be identical. =====
+-- Baseline 2026-12-21 (changes if the site is used since): tables=88, total_rows=447, digest=c1ad213383574a93c1311e12478dde2f
+-- (If the baseline differs only because the site was used, compare SOURCE vs RESTORED taken at the same moment.)
+select count(*) as tables,
+       sum(n) as total_rows,
+       md5(string_agg(t||':'||n, ',' order by t)) as digest
+from (
+  select c.relname as t,
+         (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from public.%I', c.relname), false, true, '')))[1]::text::bigint as n
+  from pg_class c where c.relnamespace='public'::regnamespace and c.relkind='r'
+) x;
+
+-- ===== auth.users duplication/completeness check (expected 8 rows, md5 of ids d9e6b0aba17ea2c95ac5a794a8aeb784 at baseline) =====
+select count(*) as users, count(distinct id) as distinct_ids, md5(string_agg(id::text, ',' order by id)) as ids_md5 from auth.users;

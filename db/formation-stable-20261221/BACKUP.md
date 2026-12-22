@@ -89,3 +89,22 @@ The restore test PASSES only if steps 5, 6 and 7 all match. Until then the backu
 
 ## 6. Limits of this document
 I could not run the CLI or a restore from here. Everything above is taken from the official docs and from queries on the live project. The first real proof is your restore test.
+
+## 7. Clarifications (v2.1)
+
+**Scope.** `schema.sql` + `data.sql` cover the WHOLE site (all 88 public tables, 124 functions, 222 policies), not only Formation. Prove it with the "ALL-TABLES check" in `verify_counts.sql` (same digest on source and restored project).
+
+**auth.users must not be loaded twice.** Before restoring `auth_data.sql`, test: `grep -c 'COPY "auth"."users"' data.sql`. If > 0, do NOT restore `auth_data.sql`. If 0, restore it once. Even by mistake, a duplicate stops with a primary-key error and, with `--single-transaction` + `ON_ERROR_STOP=1`, the whole restore rolls back (nothing is silently duplicated). Final proof: `users = distinct_ids = 8` and the ids md5 in `verify_counts.sql`.
+
+**`05_auth_storage_realtime_extras.sql` is idempotent** (drop-if-exists before triggers/policies, bucket upsert, guarded publication adds). It has NOT yet been executed against a real database; the restore test is its first run. Run it twice in the test project to confirm: `verify_counts.sql` values must not change.
+
+**Cannot be restored automatically / manual setup**
+| Item | What to do |
+|---|---|
+| Storage file contents (10 files) | Download separately; re-upload to test project only if not `verification-docs` |
+| `verification-docs` files | Never into a test project; keep encrypted |
+| Auth settings (providers, redirect URLs, email templates, password rules, leaked-password protection) | Re-enter by hand from screenshots |
+| Edge Function `paddle-webhook` + its secret `PADDLE_WEBHOOK_SECRET` | Redeploy from `edge-functions/`; set the secret in Dashboard (never in SQL/GitHub) |
+| API keys / JWT secret | New project = new keys; update site config; old sessions/JWT invalid, users log in again |
+| Extensions | Enable pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault before restore |
+| Realtime/Site URL/CORS settings | Re-check by hand |
