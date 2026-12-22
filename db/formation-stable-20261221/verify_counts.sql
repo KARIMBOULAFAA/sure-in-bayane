@@ -39,3 +39,5 @@ from (
 
 -- ===== auth.users duplication/completeness check (expected 8 rows, md5 of ids d9e6b0aba17ea2c95ac5a794a8aeb784 at baseline) =====
 select count(*) as users, count(distinct id) as distinct_ids, md5(string_agg(id::text, ',' order by id)) as ids_md5 from auth.users;
+-- auth.identities baseline 2026-12-22: 9 rows (google 7, email 2), md5 of ids 33d118e231e3c8e9c239e413b6201729
+select count(*) as identities, count(distinct id) as distinct_ids, md5(string_agg(id::text, ',' order by id)) as ids_md5 from auth.identities;

@@ -33,9 +33,7 @@ supabase db dump --remote="$SIB_DB_URL" -f data.sql   --use-copy --data-only -x 
 supabase db dump --remote="$SIB_DB_URL" -f auth_data.sql --use-copy --data-only --schema auth -x "auth.schema_migrations"
 ```
 Why the 4th command: the reference says the default dump ignores `auth` and `storage`; the official guide implies the data file includes auth rows. I cannot confirm which one your CLI does, so auth data is dumped explicitly.
-Presence test (this is only "is the block there", NOT a record count):
-- bash: `grep -c 'COPY "auth"."users"' data.sql`, PowerShell: `Select-String -Path data.sql -Pattern 'COPY "?auth"?\."?users'`
-- If `data.sql` already contains the auth users block, do NOT restore `auth_data.sql` (duplicate keys). If it does not, restore both.
+Presence test: DO NOT rely on grep (COPY may be quoted or not, schema-qualified or not). The reliable test is by STATE, in the target database, right after `data.sql` was loaded (section 5, step 3): compare the real row counts of the auth tables (expected `auth.users`=8, `auth.identities`=9). Text check, only as an extra hint: list every COPY line and read it: `grep -n -i '^COPY' data.sql | grep -i auth` (PowerShell: `Select-String -Path data.sql -Pattern '^COPY' | Where-Object { $_.Line -match 'auth' }`); an empty result is NOT proof of anything, the SQL state check decides.
 - Storage: do NOT dump `storage.objects` rows (metadata without files would be orphan rows). Buckets and policies come from `05_auth_storage_realtime_extras.sql`.
 - Roles: this project has none; `roles.sql` will be nearly empty. Custom role passwords would never be exported.
 
@@ -65,17 +63,23 @@ Repository check done 2026-12-21: no secret keys (`sb_secret_`, service role JWT
 Use a NEW free project (private use only). The live site keeps pointing to the old project; nothing in git changes.
 1. Create the project. Enable the same extensions: uuid-ossp, pgcrypto, supabase_vault, pg_stat_statements.
 2. Before the schema: run once `ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;` (CLI reference, "Note on Privilege Migration"), so table grants are not widened.
-3. Restore (new project's session pooler string in `SIB_DB_URL_NEW`):
+3. Restore (new project's session pooler string in `SIB_DB_URL_NEW`). Exact order of execution:
+   - A. `roles.sql` (nearly empty), B. `schema.sql`, C. `SET session_replication_role = replica` (triggers off, in the same session), D. `data.sql`. All in ONE transaction:
    ```
    psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "$SIB_DB_URL_NEW"
    ```
-   If (and only if) `data.sql` had no auth block:
+   How it behaves: `psql` runs the `--file/--command` items strictly in the order written. `--single-transaction` wraps them in one BEGIN/COMMIT: either everything is applied or nothing (a failed restore leaves the project empty, never half-filled). `ON_ERROR_STOP=1` makes psql stop at the FIRST error (without it psql continues after errors and, inside the transaction, the transaction would be aborted anyway and then report a confusing cascade). `replica` setting is session-level and lasts until the end of that psql run; it is not stored in the database. If the command fails: fix the cause and just run it again (the project is still empty because of the rollback).
+   - E. State check (decides whether `auth_data.sql` is needed):
+   ```
+   psql "$SIB_DB_URL_NEW" -c "select (select count(*) from auth.users) users, (select count(*) from auth.identities) identities"
+   ```
+   If users=8 and identities=9, auth was already inside `data.sql`: do NOT restore `auth_data.sql`. If both are 0, restore it once. If only one of them is filled, stop and send me the numbers (do not guess):
    ```
    psql --single-transaction --variable ON_ERROR_STOP=1 --command 'SET session_replication_role = replica' --file auth_data.sql --dbname "$SIB_DB_URL_NEW"
    ```
    Known official fixes: owner errors for `supabase_admin` (comment out those `ALTER ... OWNER TO` lines in schema.sql); `cli_login_postgres` grant error (edit roles.sql as in the official note).
    `session_replication_role = replica` disables triggers during the load, so profiles come from the data and are not created twice.
-4. Run `05_auth_storage_realtime_extras.sql` in the SQL editor (after the data load, so the auth triggers do not fire during the load).
+4. Run `05_auth_storage_realtime_extras.sql` (after the data load, so the auth triggers do not fire during the load), as ONE transaction so the drop+recreate has no gap: `psql --single-transaction --variable ON_ERROR_STOP=1 --file 05_auth_storage_realtime_extras.sql --dbname "$SIB_DB_URL_NEW"`. NEVER run this file on the live project: it is only for an empty restored project (on the live one it would only re-create what already exists).
 5. Run `verify_counts.sql` on BOTH projects. Every line must be identical (counts and md5 values).
 6. Run `verify_restore_security.sql` in the new project (two real user ids). Expected: `questions_visible_to_student=0 other_users_attempts=0 is_admin=false own_attempts>0 anon_select_fm_questions=blocked`.
 7. Sign-in, profile and permissions test with a local COPY of the site (never commit it):
@@ -94,7 +98,7 @@ I could not run the CLI or a restore from here. Everything above is taken from t
 
 **Scope.** `schema.sql` + `data.sql` cover the WHOLE site (all 88 public tables, 124 functions, 222 policies), not only Formation. Prove it with the "ALL-TABLES check" in `verify_counts.sql` (same digest on source and restored project).
 
-**auth.users must not be loaded twice.** Before restoring `auth_data.sql`, test: `grep -c 'COPY "auth"."users"' data.sql`. If > 0, do NOT restore `auth_data.sql`. If 0, restore it once. Even by mistake, a duplicate stops with a primary-key error and, with `--single-transaction` + `ON_ERROR_STOP=1`, the whole restore rolls back (nothing is silently duplicated). Final proof: `users = distinct_ids = 8` and the ids md5 in `verify_counts.sql`.
+**auth data must not be loaded twice.** The decision is made by SQL state (section 5, step 3E), not by grep. Even by mistake, a duplicate stops with a primary-key error and, with `--single-transaction` + `ON_ERROR_STOP=1`, the whole restore rolls back (nothing is silently duplicated). Final proof: `verify_counts.sql` (users=distinct_ids=8, identities=9 with their md5). `auth.sessions` and `auth.refresh_tokens` change with every login: do NOT compare them.
 
 **`05_auth_storage_realtime_extras.sql` is idempotent** (drop-if-exists before triggers/policies, bucket upsert, guarded publication adds). It has NOT yet been executed against a real database; the restore test is its first run. Run it twice in the test project to confirm: `verify_counts.sql` values must not change.
 
@@ -108,3 +112,7 @@ I could not run the CLI or a restore from here. Everything above is taken from t
 | API keys / JWT secret | New project = new keys; update site config; old sessions/JWT invalid, users log in again |
 | Extensions | Enable pgcrypto, uuid-ossp, pg_stat_statements, supabase_vault before restore |
 | Realtime/Site URL/CORS settings | Re-check by hand |
+
+**Numbers (re-checked by SQL on 2026-12-22):** auth.users=8, auth.identities=9 (google 7, email 2; one person has both; every user has at least one identity). The earlier "8" was the number of users, not identities. All-tables digest: 88 tables, 447 rows = exact `count(*)` per table (not estimates), 38 tables non-empty, 50 empty.
+
+**Review of 05 (what drop/recreate can and cannot lose).** Triggers: dropping `on_auth_user_created` and `sib_new_member` and recreating them loses nothing (no data, same definition, enabled state default = live `O`). Policies: only the 27 policies named in the file are dropped and re-created (names verified identical to the live 27 on `storage.objects`; no other storage table has policies); other policies/grants/buckets are untouched. Buckets: upsert of public flag, size limit, mime types; extra buckets are not removed. Risk window: between DROP and CREATE the object is unprotected or a bucket has no policy (deny by default); this is why it runs in one transaction and only on the empty restored project.
