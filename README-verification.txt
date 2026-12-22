@@ -19,4 +19,3 @@ What this update does:
 Important:
 - This is a frontend file update only. It does not publish to GitHub Pages automatically.
 - The connected Supabase project must already have the verification tables, storage bucket, RLS policies, admin RPCs, and admin-notification trigger configured.
-- After deployment, test with a normal account and a separate admin account. Verify that the admin notification is visible in the site's notification UI; an inserted notification row alone does not prove the UI displays it.
