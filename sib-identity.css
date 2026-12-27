@@ -1,0 +1,22 @@
+/* SIB visual identity: primary #16466D, secondary #367F83, background #F5F7FA, text #263746. Loaded last on every page. */
+:root{--sib-primary:#16466d;--sib-secondary:#367f83;--sib-bg:#f5f7fa;--sib-bg2:#e9eef4;--sib-text:#263746;color-scheme:light}
+body{background-color:var(--sib-bg);line-height:1.7;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+p,li,dd,blockquote,.msg-text{line-height:1.8}
+textarea{line-height:1.7}
+::selection{background:#cfe0f0;color:#16324a}
+:focus-visible{outline:2px solid var(--sib-secondary);outline-offset:2px}
+::placeholder{color:#5f7082;opacity:1}
+@media(max-width:640px){input,select,textarea{font-size:16px!important}}
+html[data-theme=dark]{color-scheme:dark;--sib-bg:#171c22;--sib-bg2:#27303a;--sib-text:#dce3ea}
+html[data-theme=dark] body{background-color:#171c22;color:#dce3ea}
+html[data-theme=dark] ::selection{background:#31597d;color:#fff}
+html[data-theme=dark] ::placeholder{color:#93a4b5}
+html[data-theme=dark] :focus-visible{outline-color:#6fb7ba}
+header :is(.av,[class*=avatar]),header button .av{box-shadow:0 0 0 2px #8fd0d2}
+header .av{background-color:#367f83!important;color:#fff!important}
+header .logo,header .mark{border-color:#8fd0d2}
+.ib-head .ib-top h1{color:#fff!important}
+#sibSet [class*=soon]{color:#3f5266!important}
+html[data-theme=dark] #sibSet [class*=soon]{color:#c3ced9!important}
+html[data-theme=dark] .ib-ic{color:#8fbbe0!important}
+#sibSet .tag{color:#3f5266!important}html[data-theme=dark] #sibSet .tag{color:#c3ced9!important}

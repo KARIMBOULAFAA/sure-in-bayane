@@ -1,0 +1,20 @@
+/* Dark mode for research groups and admin pages. */
+html[data-theme=dark]{--navy:#bcd6ec;--teal:#2e6a9c;--ink:#dce3ea;--muted:#9fb0c0;--line:#364250;--soft:#27303a;--paper:#1f262e;--red:#f09a9a}
+html[data-theme=dark] body{background:#171c22!important;color:#dce3ea}
+html[data-theme=dark] :is(.panel,.research-paper,.group-card,.item,.chat-shell,.chat-head,.chat-compose,.chat-msg,.chat-feed,.chat-search,.chat-pins,.card,.box,.rrow,.hero,details.more,details.more[open],.mact,.tabs button,.empty,.stat,.tool-btn,.chat-day,.compose-tools){background:#1f262e!important;border-color:#364250!important;color:#dce3ea}
+html[data-theme=dark] .chat-msg.mine{background:#223b52!important}
+html[data-theme=dark] :is(input,select,textarea){background:#27303a!important;color:#dce3ea!important;border-color:#364250!important}
+html[data-theme=dark] :is(h1,h2,h3,h4){color:#bcd6ec}
+html[data-theme=dark] :is(a,.msg-actions button,button.ghost){color:#8fbbe0}
+html[data-theme=dark] :is(button.ghost){background:#27303a;border-color:#364250}
+html[data-theme=dark] :is(.badge,.status,.rchip){background:#27303a!important;color:#dce3ea!important}
+html[data-theme=dark] header,html[data-theme=dark].gm .topline:has(#activeTitle),html[data-theme=dark] :is(.hero,.panel) p{color:#dce3ea}
+html[data-theme=dark] header{background:#1c3a57!important}
+html[data-theme=dark] header :is(a,h1,strong,b,small,div,p){color:#e6eef6}
+html[data-theme=dark] header nav a{color:#cfe2f3}
+html[data-theme=dark] #workspace>.topline,html[data-theme=dark] #workspace>.tabs{background:#1c3a57!important}
+html[data-theme=dark] .msg-author{color:#a9c9e8!important}
+html[data-theme=dark] footer,html[data-theme=dark] footer :is(a,button,p,span),html[data-theme=dark] .foot a,html[data-theme=dark] .msg-time{color:#9fb0c0!important;background-color:transparent}
+html[data-theme=dark] p[class],html[data-theme=dark] p{color:#c3ced9}
+html[data-theme=dark] button.link{color:#8fbbe0!important}
+html[data-theme=dark] :is(.status.error,.banner.bad){color:#f3a9a9!important;background:#3a2226!important}
