@@ -71,7 +71,7 @@
     var main = [
       { k: 'home', t: 'الرئيسية', i: 'home', view: 'home' },
       { k: 'search', t: 'البحث العلمي', i: 'search', view: 'search' },
-      { k: 'groups', t: 'المجموعات العلمية', i: 'users', href: 'research-groups.html' },
+      { k: 'groups', t: 'التعاون العلمي', i: 'users', href: 'research-groups.html' },
       { k: 'clinical', t: 'الحالات السريرية', i: 'heart', href: 'clinical-cases.html' },
       { k: 'institutions', t: 'المؤسسات', i: 'building', href: 'institutions.html' }
     ];
